@@ -51,7 +51,7 @@ function sync(){const m=matchOn(),p=paused();let w=null;
  if(on&&unlocked&&!document.hidden)w=m?(p?null:'match'):'menu';
  const reset=m&&!wasM;wasM=m;
  if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
- go('menu',w==='menu'?1:0);go('match',w==='match'?1:0,reset&&w==='match')}
+ go('menu',w==='menu'?1:0);go('match',w==='match'?1:0,false)}
 
 /* ---------- autoplay unlock ---------- */
 function unlock(){wire();unlocked=true;sync();
