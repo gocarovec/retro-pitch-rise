@@ -1,4 +1,4 @@
-/* Pitch Rise – Skutečné oficiální názvy všech 15 ligových pyramid, pohárů a překlady reprezentací */
+/* Pitch Rise – Oficiální názvy lig, pohárů, překlady reprezentací a oprava Síně slávy */
 (() => {
   'use strict';
 
@@ -80,6 +80,98 @@
     }
   };
 
+  // Všechny názvy domácích pohárů (pro správné rozpoznání v detailech Síně slávy)
+  const ALL_CUPS_1 = Object.values(OFFICIAL_COMPETITIONS).map(x => x.cup);
+  const ALL_CUPS_2 = Object.values(OFFICIAL_COMPETITIONS).map(x => x.cup2);
+
+  // Názvy kategorií v Síni slávy a popisek pro Superpohár UEFA ve všech 14 jazycích
+  const HALL_TXT = {
+    en: {
+      natCup: 'National Cup',
+      natSuper: 'National Super Cup',
+      uefaSuper: 'UEFA Super Cup',
+      uefaSuperHint: 'Win the Champions League or Europa League to qualify for the UEFA Super Cup.'
+    },
+    cs: {
+      natCup: 'Národní pohár',
+      natSuper: 'Národní Superpohár',
+      uefaSuper: 'Superpohár UEFA',
+      uefaSuperHint: 'Vyhraj Ligu mistrů nebo Evropskou ligu, pak se zúčastníš Superpoháru UEFA.'
+    },
+    sk: {
+      natCup: 'Národný pohár',
+      natSuper: 'Národný Superpohár',
+      uefaSuper: 'Superpohár UEFA',
+      uefaSuperHint: 'Vyhraj Ligu majstrov alebo Európsku ligu, potom sa zúčastníš Superpohára UEFA.'
+    },
+    de: {
+      natCup: 'Nationaler Pokal',
+      natSuper: 'Nationaler Supercup',
+      uefaSuper: 'UEFA-Superpokal',
+      uefaSuperHint: 'Gewinne die Champions League oder Europa League, um am UEFA-Superpokal teilzunehmen.'
+    },
+    fr: {
+      natCup: 'Coupe Nationale',
+      natSuper: 'Supercoupe Nationale',
+      uefaSuper: 'Supercoupe de l’UEFA',
+      uefaSuperHint: 'Remportez la Ligue des Champions ou la Ligue Europa pour participer à la Supercoupe de l’UEFA.'
+    },
+    es: {
+      natCup: 'Copa Nacional',
+      natSuper: 'Supercopa Nacional',
+      uefaSuper: 'Supercopa de la UEFA',
+      uefaSuperHint: 'Gana la Champions League o la Europa League para disputar la Supercopa de la UEFA.'
+    },
+    pt: {
+      natCup: 'Taça Nacional',
+      natSuper: 'Supertaça Nacional',
+      uefaSuper: 'Supertaça Europeia',
+      uefaSuperHint: 'Vence a Liga dos Campeões ou a Liga Europa para participares na Supertaça Europeia.'
+    },
+    uk: {
+      natCup: 'Національний кубок',
+      natSuper: 'Національний Суперкубок',
+      uefaSuper: 'Суперкубок УЄФА',
+      uefaSuperHint: 'Виграй Лігу чемпіонів або Лігу Європи, щоб зіграти в Суперкубку УЄФА.'
+    },
+    pl: {
+      natCup: 'Puchar Krajowy',
+      natSuper: 'Superpuchar Krajowy',
+      uefaSuper: 'Superpuchar UEFA',
+      uefaSuperHint: 'Wygraj Ligę Mistrzów lub Ligę Europy, aby zagrać w Superpucharze UEFA.'
+    },
+    bg: {
+      natCup: 'Национална купа',
+      natSuper: 'Национална Суперкупа',
+      uefaSuper: 'Суперкупа на УЕФА',
+      uefaSuperHint: 'Спечели Шампионската лига или Лига Европа, за да участваш за Суперкупата на УЕФА.'
+    },
+    it: {
+      natCup: 'Coppa Nazionale',
+      natSuper: 'Supercoppa Nazionale',
+      uefaSuper: 'Supercoppa UEFA',
+      uefaSuperHint: 'Vinci la Champions League o l’Europa League per partecipare alla Supercoppa UEFA.'
+    },
+    vi: {
+      natCup: 'Cúp Quốc gia',
+      natSuper: 'Siêu cúp Quốc gia',
+      uefaSuper: 'Siêu cúp UEFA',
+      uefaSuperHint: 'Vô địch Champions League hoặc Europa League để tham dự Siêu cúp UEFA.'
+    },
+    sv: {
+      natCup: 'Inhemsk cup',
+      natSuper: 'Inhemsk Supercup',
+      uefaSuper: 'UEFA Super Cup',
+      uefaSuperHint: 'Vinn Champions League eller Europa League för att spela i UEFA Super Cup.'
+    },
+    no: {
+      natCup: 'Nasjonal cup',
+      natSuper: 'Nasjonal Supercup',
+      uefaSuper: 'UEFA Super Cup',
+      uefaSuperHint: 'Vinn Champions League eller Europa League for å delta i UEFA Super Cup.'
+    }
+  };
+
   // Překlady jmen reprezentací do zvoleného jazyka
   const NAT_NAMES = {
     Spain:       { cs: 'Španělsko', sk: 'Španielsko', de: 'Spanien', fr: 'Espagne', es: 'España', pt: 'Espanha', pl: 'Hiszpania', uk: 'Іспанія', bg: 'Испания', it: 'Spagna', vi: 'Tây Ban Nha', sv: 'Spanien', no: 'Spania' },
@@ -113,14 +205,13 @@
     USA:         { cs: 'USA', sk: 'USA', de: 'USA', fr: 'États-Unis', es: 'EE. UU.', pt: 'EUA', pl: 'USA', uk: 'США', bg: 'САЩ', it: 'USA', vi: 'Mỹ', sv: 'USA', no: 'USA' }
   };
 
-  // Neevropské týmy (nesmí se objevit v Lize národů UEFA)
   const NON_UEFA_TEAMS = ['Argentina', 'Brazil', 'Uruguay', 'Colombia', 'Japan', 'Morocco', 'USA', 'Mexico', 'South Korea', 'Senegal', 'Egypt', 'Nigeria', 'Canada', 'Australia'];
   const UEFA_REPLACEMENTS = ['Netherlands', 'Croatia', 'Belgium', 'Spain', 'France', 'Germany', 'Italy', 'Portugal', 'Switzerland', 'Denmark'];
 
   function getLang() {
     let l = (document.documentElement.lang || navigator.language || 'en').slice(0, 2).toLowerCase();
     if (l === 'nb' || l === 'nn') l = 'no';
-    return l;
+    return HALL_TXT[l] ? l : 'en';
   }
 
   function getCurrentCountryCode() {
@@ -145,6 +236,27 @@
     return 'cz';
   }
 
+  // Zjistí zemi podle názvu klubu z historie trofeje (např. PSG -> fr, Arsenal -> en, Dukla Praha -> cz)
+  function guessCountryFromClubText(text) {
+    const t = text.toLowerCase();
+    if (/(paris|psg|monaco|marseille|lyon|lille|nice|lens|rennes|brest|reims|toulouse|nantes)/i.test(t)) return 'fr';
+    if (/(manchester|arsenal|liverpool|chelsea|tottenham|aston villa|newcastle|west ham|brighton|everton|leeds|leicester)/i.test(t)) return 'en';
+    if (/(real madrid|barcelona|atlético|atletico|sevilla|valencia|villarreal|betis|sociedad|bilbao|girona)/i.test(t)) return 'es';
+    if (/(inter|milan|juventus|napoli|roma|lazio|atalanta|fiorentina|bologna|torino|como)/i.test(t)) return 'it';
+    if (/(bayern|dortmund|leverkusen|leipzig|stuttgart|frankfurt|freiburg|werder|wolfsburg|hoffenheim)/i.test(t)) return 'de';
+    if (/(sparta|slavia|plzeň|plzen|baník|banik|dukla|liberec|olomouc|boleslav|slovácko|slovacko|bohemians|brno|teplice|jablonec|pardubice|karviná)/i.test(t)) return 'cz';
+    if (/(ajax|psv|feyenoord|alkmaar|twente|utrecht)/i.test(t)) return 'nl';
+    if (/(benfica|porto|sporting|braga|guimarães)/i.test(t)) return 'pt';
+    if (/(brugge|anderlecht|genk|antwerp|gent|union)/i.test(t)) return 'be';
+    if (/(galatasaray|fenerbahçe|fenerbahce|beşiktaş|besiktas|trabzonspor)/i.test(t)) return 'tr';
+    if (/(celtic|rangers|aberdeen|hearts|hibernian)/i.test(t)) return 'sc';
+    if (/(salzburg|sturm graz|rapid wien|austria wien|lask)/i.test(t)) return 'at';
+    if (/(young boys|basel|zürich|zurich|servette|lugano)/i.test(t)) return 'ch';
+    if (/(olympiacos|panathinaikos|aek|paok)/i.test(t)) return 'gr';
+    if (/(københavn|kobenhavn|midtjylland|brøndby|brondby|nordsjælland|aarhus)/i.test(t)) return 'dk';
+    return getCurrentCountryCode();
+  }
+
   function patchGlobalCT() {
     try {
       if (typeof CT !== 'undefined' && Array.isArray(CT)) {
@@ -159,13 +271,90 @@
     } catch (e) {}
   }
 
+  // Oprava Síň slávy (#season) – obecné kategorie + správný Superpohár UEFA
+  function patchHallOfFame(lang, off) {
+    const ht = HALL_TXT[lang] || HALL_TXT.en;
+    const seasonSec = document.getElementById('season');
+    if (seasonSec && !seasonSec.classList.contains('hidden')) {
+      // V Síni slávy má každá trofej svou ikonu (🥇 🥈 🛡️ ⭐ ...)
+      const items = seasonSec.querySelectorAll('div');
+      items.forEach(div => {
+        if (div.children.length > 0) return;
+        const txt = (div.textContent || '').trim();
+        if (!txt) return;
+
+        // 1. Kategorie Národní pohár (místo pevného "MOL Cup" / "FA Cup")
+        if (ALL_CUPS_1.includes(txt) || /^(Domácí pohár|Domestic Cup|National Cup|Domáci pohár|MOL Pohár)$/i.test(txt)) {
+          div.textContent = ht.natCup;
+        }
+        // 2. Kategorie Národní Superpohár vs. Superpohár UEFA (poznáme podle ikony 🛡️ v rodiči)
+        else if (ALL_CUPS_2.includes(txt) || /^(Ligový pohár|League Cup|Superpohár|Super Cup|UEFA Super Cup|Superpohár UEFA)$/i.test(txt)) {
+          const cardHtml = div.parentElement ? div.parentElement.innerHTML : '';
+          if (cardHtml.includes('🛡') || cardHtml.includes('uefa') || cardHtml.includes('UEFA')) {
+            div.textContent = ht.uefaSuper;
+          } else {
+            div.textContent = ht.natSuper;
+          }
+        }
+      });
+    }
+
+    // 3. Oprava modalu po kliknutí na trofej v Síni slávy (#modal)
+    const modal = document.getElementById('modal');
+    if (modal && !modal.classList.contains('hidden')) {
+      const card = modal.querySelector('.card');
+      if (card) {
+        const html = card.innerHTML;
+        // Pokud jde o detail Superpoháru UEFA (má štít 🛡️ nebo se jedná o 4. trofej)
+        if (html.includes('🛡') || /UEFA\s*Super|Superpohár\s*UEFA/i.test(html)) {
+          const h = card.querySelector('h2, h3');
+          if (h) h.innerHTML = '🛡️ ' + ht.uefaSuper;
+          // Nahradíme případný prázdný / špatný popisek tvým přesným textem
+          card.querySelectorAll('p, div').forEach(el => {
+            if (el.children.length === 0 && /0x|Win|Vyhraj|Champions|Superpohár|Československý/i.test(el.textContent) && !el.textContent.includes(ht.uefaSuper)) {
+              el.textContent = ht.uefaSuperHint;
+            }
+          });
+        }
+        // Pokud jde o detail Národního poháru nebo Národního Superpoháru -> nad každou výhru vypíšeme přesný pohár té země!
+        else if (html.includes(ht.natCup) || html.includes(ht.natSuper) || ALL_CUPS_1.some(c => html.includes(c)) || ALL_CUPS_2.some(c => html.includes(c))) {
+          const isSuper = html.includes(ht.natSuper) || ALL_CUPS_2.some(c => html.includes(c));
+          const h = card.querySelector('h2, h3');
+          if (h) {
+            const icon = isSuper ? '🥈 ' : '🥇 ';
+            h.innerHTML = icon + (isSuper ? ht.natSuper : ht.natCup);
+          }
+
+          // Projdeme jednotlivé řádky výher a nad každý přidáme přesný oficiální název poháru dané země
+          card.querySelectorAll('div, li, p').forEach(row => {
+            if (row.dataset.cupLabeled === '1') return;
+            const rTxt = (row.innerText || '').trim();
+            // Řádek historie obvykle obsahuje sezónu / rok (např. 2026 nebo Sezóna 1) a název klubu
+            if (/\b(20\d\d|Sez[oó]na|Season|Saison)\b/i.test(rTxt) && rTxt.length < 180) {
+              const guessedCo = guessCountryFromClubText(rTxt);
+              const guessedOff = OFFICIAL_COMPETITIONS[guessedCo] || off;
+              const specificCupName = isSuper ? guessedOff.cup2 : guessedOff.cup;
+
+              // Přepíšeme obecný název v řádku na konkrétní pohár a přidáme horní štítek s názvem poháru
+              const badge = document.createElement('div');
+              badge.style.cssText = 'font-size:11px;font-weight:900;color:#ffd23f;margin-bottom:2px;letter-spacing:0.4px;';
+              badge.textContent = '🏆 ' + specificCupName;
+              row.prepend(badge);
+              row.dataset.cupLabeled = '1';
+            }
+          });
+        }
+      }
+    }
+  }
+
   function applyOfficialNamesToDOM() {
     patchGlobalCT();
     const lang = getLang();
     const co = getCurrentCountryCode();
     const off = OFFICIAL_COMPETITIONS[co] || OFFICIAL_COMPETITIONS.cz;
 
-    // 1. Přepis tlačítek úrovní v modalu Ostatní soutěže
+    // Přepis tlačítek úrovní v modalu Ostatní soutěže
     const compSel = document.getElementById('comp_country_sel');
     const modalCo = compSel ? compSel.value : co;
     const modalOff = OFFICIAL_COMPETITIONS[modalCo] || off;
@@ -180,10 +369,11 @@
       });
     }
 
+    patchHallOfFame(lang, off);
+
     const app = document.getElementById('app');
     if (!app) return;
 
-    // 2. Oprava neevropských soupeřů v Lize národů (pokud se objeví v kartě zápasu)
     const isNationsLeague = /Nations League|Liga národů|Liga národov|Лига наций|Ліга націй/i.test(app.innerText);
 
     const replacements = [
@@ -192,15 +382,19 @@
       [/\b(3\.\s*Liga|Tier\s*3|3rd\s*Tier|ČFL\/MSFL)\b/g, off.tiers[2]],
       [/\b(4\.\s*Liga|Tier\s*4|4th\s*Tier|Regional\s*Div(?:ision)?(?:\s*4)?|Divize)\b/g, off.tiers[3]],
       [/\b(Domácí pohár|Domestic Cup|National Cup|Domáci pohár|Nationaler Pokal|Coupe Nationale|Copa Nacional|Taça Nacional)\b/gi, off.cup],
-      // Superpohár přepisujeme POUZE pokud za ním ani před ním NENÍ "UEFA"
       [/(?<!UEFA\s)\b(Ligový pohár|League Cup|Super Cup|Superpohár)\b(?!\s*UEFA)/gi, off.cup2]
     ];
 
     const walker = document.createTreeWalker(app, NodeFilter.SHOW_TEXT, null);
     let node;
     while ((node = walker.nextNode())) {
-      const parentTag = node.parentElement ? node.parentElement.tagName : '';
+      const parent = node.parentElement;
+      if (!parent) continue;
+      const parentTag = parent.tagName;
       if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'OPTION') continue;
+      // V Síni slávy (#season) nepřepisujeme názvy trofejí na konkrétní pohár jedné země (tam patří obecné "Národní pohár")
+      if (parent.closest('#season')) continue;
+
       let val = node.nodeValue;
       let changed = false;
 
