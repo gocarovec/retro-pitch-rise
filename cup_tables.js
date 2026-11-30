@@ -1,4 +1,4 @@
-/* Pitch Rise – Reálné pohárové tabulky, Play-off pavouk a čistý přehled OVR */
+/* Pitch Rise – Reálné pohárové tabulky, Play-off pavouk a přesun 5 dovedností do Kariéry */
 (() => {
   'use strict';
 
@@ -24,6 +24,7 @@
       gd: 'GD',
       pts: 'PTS',
       qual: 'Qualification / Knockout Zone',
+      skillsTitle: 'PLAYER ATTRIBUTES',
       close: 'CLOSE'
     },
     cs: {
@@ -47,6 +48,7 @@
       gd: 'SK',
       pts: 'B',
       qual: 'Postupová zóna do play-off',
+      skillsTitle: 'DOVEDNOSTI HRÁČE',
       close: 'ZAVŘÍT'
     },
     sk: {
@@ -70,6 +72,7 @@
       gd: 'SK',
       pts: 'B',
       qual: 'Postupová zóna do play-off',
+      skillsTitle: 'ZRUČNOSTI HRÁČA',
       close: 'ZAVRIEŤ'
     },
     de: {
@@ -93,6 +96,7 @@
       gd: 'TD',
       pts: 'PKT',
       qual: 'K.-o.-Runden-Qualifikation',
+      skillsTitle: 'SPIELERATTRIBUTE',
       close: 'SCHLIESSEN'
     },
     fr: {
@@ -116,6 +120,7 @@
       gd: 'DB',
       pts: 'PTS',
       qual: 'Zone de qualification',
+      skillsTitle: 'ATTRIBUTS DU JOUEUR',
       close: 'FERMER'
     },
     es: {
@@ -139,6 +144,7 @@
       gd: 'DG',
       pts: 'PTS',
       qual: 'Zona de clasificación',
+      skillsTitle: 'ATRIBUTOS DEL JUGADOR',
       close: 'CERRAR'
     },
     pt: {
@@ -162,6 +168,7 @@
       gd: 'SG',
       pts: 'PTS',
       qual: 'Zona de qualificação',
+      skillsTitle: 'ATRIBUTOS DO JOGADOR',
       close: 'FECHAR'
     },
     uk: {
@@ -185,6 +192,7 @@
       gd: 'РМ',
       pts: 'О',
       qual: 'Зона виходу в плей-оф',
+      skillsTitle: 'НАВИЧКИ ГРАВЦЯ',
       close: 'ЗАКРИТИ'
     },
     pl: {
@@ -208,6 +216,7 @@
       gd: 'BR',
       pts: 'PKT',
       qual: 'Strefa awansu',
+      skillsTitle: 'ATRYBUTY ZAWODNIKA',
       close: 'ZAMKNIJ'
     },
     bg: {
@@ -231,6 +240,7 @@
       gd: 'ГР',
       pts: 'Т',
       qual: 'Зона за директни елиминации',
+      skillsTitle: 'УМЕНИЯ НА ИГРАЧА',
       close: 'ЗАТВОРИ'
     },
     it: {
@@ -254,6 +264,7 @@
       gd: 'DR',
       pts: 'PT',
       qual: 'Zona qualificazione',
+      skillsTitle: 'ATTRIBUTI GIOCATORE',
       close: 'CHIUDI'
     },
     vi: {
@@ -277,6 +288,7 @@
       gd: 'HS',
       pts: 'Đ',
       qual: 'Nhóm giành vé đi tiếp',
+      skillsTitle: 'CHỈ SỐ CẦU THỦ',
       close: 'ĐÓNG'
     },
     sv: {
@@ -300,6 +312,7 @@
       gd: 'MS',
       pts: 'P',
       qual: 'Slutspelsplats',
+      skillsTitle: 'SPELARATTRIBUT',
       close: 'STÄNG'
     },
     no: {
@@ -323,6 +336,7 @@
       gd: 'MF',
       pts: 'P',
       qual: 'Sluttspillplass',
+      skillsTitle: 'SPILLERATTRIBUTTER',
       close: 'LUKK'
     }
   };
@@ -331,7 +345,7 @@
     ucl: ['Real Madrid', 'Manchester City', 'Bayern Munich', 'Arsenal', 'Inter Milan', 'Paris Saint-Germain', 'FC Barcelona', 'Liverpool', 'Bayer Leverkusen', 'Atlético Madrid', 'Borussia Dortmund', 'Juventus', 'Como', 'AC Milan', 'Benfica', 'PSV Eindhoven'],
     uel: ['AS Roma', 'Manchester Utd', 'FC Porto', 'Eintracht Frankfurt', 'Lazio', 'Real Sociedad', 'Ajax', 'Galatasaray', 'Fenerbahçe', 'Athletic Bilbao', 'Olympique Lyon', 'AZ Alkmaar'],
     uecl: ['Chelsea', 'Fiorentina', 'Real Betis', 'FC København', 'Viktoria Plzeň', 'Gent', 'Legia Warszawa', 'Djurgården', 'Rapid Wien', 'Panathinaikos', 'Molde', 'Hearts'],
-    unl: ['Spain', 'France', 'Germany', 'Portugal', 'Netherlands', 'Italy', 'England', 'Croatia', 'Belgium', 'Denmark', 'Switzerland', 'Austria', 'Czechia', 'Poland', 'Scotland', 'Sweden']
+    unl: ['Španělsko', 'Francie', 'Německo', 'Portugalsko', 'Nizozemsko', 'Itálie', 'Anglie', 'Chorvatsko', 'Belgie', 'Dánsko', 'Švýcarsko', 'Rakousko', 'Česko', 'Polsko', 'Skotsko', 'Maďarsko']
   };
 
   let modalTab = 'group';
@@ -347,17 +361,15 @@
     return x - Math.floor(x);
   }
 
-  // Získá skutečný stav uložené kariéry z localStorage + textů na obrazovce
   function getActiveSave() {
     let save = null;
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         const raw = localStorage.getItem(k);
-        if (!raw || raw[0] !== '{' && raw[0] !== '[') continue;
+        if (!raw || (raw[0] !== '{' && raw[0] !== '[')) continue;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) {
-          // Pole 5 slotů
           const activeIdx = Number(localStorage.getItem('pr_slot') || localStorage.getItem('activeSlot') || 0);
           if (parsed[activeIdx] && parsed[activeIdx].c) { save = parsed[activeIdx]; break; }
           const firstValid = parsed.find(s => s && s.c && s.n);
@@ -374,7 +386,6 @@
       }
     } catch (e) {}
 
-    // Doplníme a ověříme přímo z viditelného textu v horní kartě #hub (100% přesné jméno klubu a země)
     const hub = document.getElementById('hub');
     let clubFromDom = '';
     let natFromDom = '';
@@ -382,10 +393,8 @@
       const cards = hub.querySelectorAll('.card');
       if (cards[0]) {
         const lines = cards[0].innerText.split('\n').map(s => s.trim()).filter(Boolean);
-        // Řádek se zemí (hned pod jménem hráče)
         if (lines[1]) natFromDom = lines[1].replace(/^[^\p{L}]+/u, '').trim();
-        // Řádek s klubem a ligou (např. "Dukla Praha, 1. Liga")
-        const clubLine = lines.find(l => l.includes(',') && (l.includes('Liga') || l.includes('League') || l.includes('Div') || l.includes('Serie') || l.includes('Tier') || l.includes('Ligue')));
+        const clubLine = lines.find(l => l.includes(','));
         if (clubLine) {
           clubFromDom = clubLine.split(',')[0].replace(/^[^\p{L}0-9]+/u, '').trim();
         }
@@ -401,7 +410,6 @@
     };
   }
 
-  // Rozpozná soutěž, fázi (skupina vs. play-off) a skutečného soupeře z textu nad tlačítkem zápasu
   function detectMatchContext() {
     const hub = document.getElementById('hub');
     if (!hub) return null;
@@ -419,7 +427,6 @@
 
     if (!compKey) return null;
 
-    // Najdeme řádek s informací o zápase (např. "Liga mistrů Osmifinále: Como (Opora sestavy)")
     const lines = fullText.split('\n').map(s => s.trim()).filter(Boolean);
     const matchLine = lines.find(l => l.includes(':') && (
       l.toUpperCase().includes('LIGA') || l.toUpperCase().includes('LEAGUE') ||
@@ -429,13 +436,11 @@
       l.toUpperCase().includes('SKUPINA')
     )) || '';
 
-    // Vytáhneme jméno soupeře za dvojtečkou (bez závorky s rolí v týmu)
     let opponent = '';
     if (matchLine.includes(':')) {
       opponent = matchLine.split(':')[1].replace(/\(.*?\)/g, '').trim();
     }
 
-    // Určíme fázi play-off, pokud v textu je
     const mlUp = matchLine.toUpperCase();
     let stage = 'group';
     if (mlUp.includes('OSMIFINÁLE') || mlUp.includes('ROUND OF 16') || mlUp.includes('1/8') || mlUp.includes('ACHTELFINALE') || mlUp.includes('HUITIÈMES') || mlUp.includes('OCTAVOS')) stage = 'r16';
@@ -446,7 +451,6 @@
     return { compKey, stage, opponent, matchLine };
   }
 
-  // Sledování reálných bodů hráče v pohárech / reprezentaci (zaznamenává výsledky z #res)
   function getRecordedCupStats(compKey, season) {
     const key = `pr_cup_stats_s${season}_${compKey}`;
     try {
@@ -470,14 +474,12 @@
       resEl.dataset.lastRecorded = stamp;
 
       const stats = getRecordedCupStats(ctx.compKey, save.season);
-      // Vyčteme skóre zápasu z #match (např. "2 - 1")
       const matchEl = document.getElementById('match');
       const mTxt = matchEl ? matchEl.innerText : '';
       const scoreMatch = mTxt.match(/(\d+)\s*[-–]\s*(\d+)/);
       if (scoreMatch && ctx.stage === 'group') {
         const g1 = Number(scoreMatch[1]);
         const g2 = Number(scoreMatch[2]);
-        // Zjistíme, zda je hráčův tým domácí nebo hosté
         const isAway = mTxt.indexOf(save.club) > mTxt.indexOf(' v ') && mTxt.indexOf(' v ') !== -1;
         const gf = isAway ? g2 : g1;
         const ga = isAway ? g1 : g2;
@@ -502,11 +504,9 @@
     const maxMp = isIntl ? 6 : 8;
 
     const rec = getRecordedCupStats(ctx.compKey, save.season);
-    // Pokud hráč hraje play-off, ligová fáze už je dohraná (maxMp zápasů)
     const isKnockout = ctx.stage !== 'group';
     const mp = isKnockout ? maxMp : Math.max(rec.mp, Math.min(maxMp - 1, Math.floor(save.leagueMp / 4)));
 
-    // Zajistíme, aby v tabulce byl skutečný protivník z karty zápasu i dosavadní soupeři
     const mustInclude = [...rec.opponents];
     if (ctx.opponent && !isKnockout && !mustInclude.includes(ctx.opponent)) {
       mustInclude.unshift(ctx.opponent);
@@ -527,7 +527,6 @@
       if (isUser && rec.mp > 0 && !isKnockout) {
         return { name, mp: rec.mp, gd: rec.gd, pts: rec.pts, isUser: true };
       }
-      // Pokud je hráč v play-off, má dostatek bodů na postup (top 2 ve skupině / top 4 v ligové fázi)
       const str = isUser ? (isKnockout ? 0.78 : 0.62) : Math.max(0.28, 0.74 - idx * 0.06);
       let pts = 0;
       let gd = 0;
@@ -556,7 +555,7 @@
     const opp = ctx.opponent || (table[1] ? table[1].name : 'Opponent');
 
     const others = table.map(r => r.name).filter(n => n !== userTeam && n !== opp);
-    while (others.length < 14) others.push(POOLS.ucl[others.length % POOLS.ucl.length]);
+    while (others.length < 14) others.push((isIntl ? POOLS.unl : POOLS.ucl)[others.length % POOLS.ucl.length]);
 
     const stages = [
       { key: 'r16', label: t.r16 },
@@ -678,23 +677,45 @@
     };
   }
 
-  // Skryje kartu s 5 ukazateli dovedností z hlavní obrazovky #hub (zůstanou jen v sekci TRÉNINK a nahoře zůstane celkové OVR)
-  function hideHubAttributesCard() {
+  // Přesune kartu s 5 ukazateli dovedností z hlavní obrazovky (#hub) do záložky KARIÉRA (#season)
+  function syncSkillsToCareer() {
     const hub = document.getElementById('hub');
+    const seasonSec = document.getElementById('season');
     if (!hub) return;
-    const cards = hub.querySelectorAll(':scope > .card');
-    // 2. karta v #hub obsahuje 5 ukazatelů dovedností (Střelba, Kličky, Hlavičky...)
-    if (cards.length >= 3) {
-      const attrCard = cards[1];
-      // Ověříme, že nejde o kartu smlouvy (ta obsahuje tlačítka Sponzoři / Trénink)
-      if (!attrCard.querySelector('button')) {
-        attrCard.style.display = 'none';
+
+    let savedSkillsHtml = '';
+    const cards = hub.querySelectorAll('.card');
+    cards.forEach(c => {
+      // Karta s 5 dovednostmi obsahuje 5 ukazatelů (.bar / progress) a nemá v sobě tlačítka
+      const bars = c.querySelectorAll('.bar, [style*="width:"][style*="%"]');
+      if (!c.querySelector('button') && bars.length >= 5) {
+        savedSkillsHtml = c.innerHTML;
+        c.style.display = 'none';
       }
+    });
+
+    // Vložíme kartu 5 dovedností dovnitř obrazovky KARIÉRA (#season)
+    if (seasonSec && !seasonSec.classList.contains('hidden') && savedSkillsHtml) {
+      let careerBox = document.getElementById('career_skills_card');
+      if (!careerBox) {
+        careerBox = document.createElement('div');
+        careerBox.id = 'career_skills_card';
+        careerBox.className = 'card';
+        careerBox.style.marginBottom = '10px';
+        const firstCard = seasonSec.querySelector('.card');
+        if (firstCard && firstCard.nextSibling) {
+          seasonSec.insertBefore(careerBox, firstCard.nextSibling);
+        } else {
+          seasonSec.prepend(careerBox);
+        }
+      }
+      const t = TXT[getLang()];
+      careerBox.innerHTML = `<h3 style="margin:0 0 8px;font-size:13px;color:#ffd23f;">⚡ ${t.skillsTitle}</h3>` + savedSkillsHtml;
     }
   }
 
   function updateHubUI() {
-    hideHubAttributesCard();
+    syncSkillsToCareer();
 
     const hub = document.getElementById('hub');
     if (!hub || hub.classList.contains('hidden')) return;
@@ -733,9 +754,9 @@
     };
   }
 
-  const hubEl = document.getElementById('hub');
-  if (hubEl) {
-    new MutationObserver(updateHubUI).observe(hubEl, {
+  const appEl = document.getElementById('app');
+  if (appEl) {
+    new MutationObserver(updateHubUI).observe(appEl, {
       childList: true,
       subtree: true,
       attributes: true,
@@ -750,15 +771,3 @@
   watchMatchResults();
   updateHubUI();
 })();
-```
-
-### Jak tento soubor aktualizovat na GitHubu (2 rychlé kroky):
-
-1. **Nahraď obsah `cup_tables.js` na GitHubu:**
-   * Otevři na GitHubu soubor **`cup_tables.js`** a klikni na ikonku tužky (**Edit**).
-   * Označ celý starý obsah (`Ctrl + A`), smaž ho a vlož tento nový kód (nebo soubor stáhni, přejmenuj na `cup_tables.js` a nahraj přes *Upload files*).
-   * Klikni na zelené **`Commit changes...`**.
-2. **Zvedni verzi v `sw.js`:**
-   * Otevři **`sw.js`** (tužka), změň na 1. řádku číslo verze `CACHE` o jedno nahoru (např. na **`'pitch-rise-v22'`**) a dej **`Commit changes...`**.
-
-Počkej **30 vteřin** a obnov stránku ve hře (**`Ctrl + Shift + R`**) – hlavní obrazovka teď bude krásně čistá (jen celkové OVR nahoře a detaily až v Tréninku), a v pohárech i v reprezentaci uvidíš svoje skutečné jméno klubu (**Dukla Praha**), reálného soupeře (**Como**), skutečné body i **Play-off pavouka**!

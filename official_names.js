@@ -1,8 +1,7 @@
-/* Pitch Rise – Skutečné oficiální názvy všech 15 ligových pyramid a pohárů */
+/* Pitch Rise – Skutečné oficiální názvy všech 15 ligových pyramid, pohárů a překlady reprezentací */
 (() => {
   'use strict';
 
-  // Oficiální názvy soutěží pro všech 15 zemí (1. až 4. liga + hlavní pohár + ligový/superpohár)
   const OFFICIAL_COMPETITIONS = {
     cz: {
       tiers: ['Chance Liga', 'Chance Národní Liga', 'ČFL / MSFL', '4. Česká fotbalová liga (Divize)'],
@@ -81,7 +80,49 @@
     }
   };
 
-  // Vytvoříme mapu přepisů (obecné názvy -> oficiální názvy) podle aktuální země
+  // Překlady jmen reprezentací do zvoleného jazyka
+  const NAT_NAMES = {
+    Spain:       { cs: 'Španělsko', sk: 'Španielsko', de: 'Spanien', fr: 'Espagne', es: 'España', pt: 'Espanha', pl: 'Hiszpania', uk: 'Іспанія', bg: 'Испания', it: 'Spagna', vi: 'Tây Ban Nha', sv: 'Spanien', no: 'Spania' },
+    France:      { cs: 'Francie', sk: 'Francúzsko', de: 'Frankreich', fr: 'France', es: 'Francia', pt: 'França', pl: 'Francja', uk: 'Франція', bg: 'Франция', it: 'Francia', vi: 'Pháp', sv: 'Frankrike', no: 'Frankrike' },
+    Germany:     { cs: 'Německo', sk: 'Nemecko', de: 'Deutschland', fr: 'Allemagne', es: 'Alemania', pt: 'Alemanha', pl: 'Niemcy', uk: 'Німеччина', bg: 'Германия', it: 'Germania', vi: 'Đức', sv: 'Tyskland', no: 'Tyskland' },
+    Italy:       { cs: 'Itálie', sk: 'Taliansko', de: 'Italien', fr: 'Italie', es: 'Italia', pt: 'Itália', pl: 'Włochy', uk: 'Італія', bg: 'Италия', it: 'Italia', vi: 'Ý', sv: 'Italien', no: 'Italia' },
+    Portugal:    { cs: 'Portugalsko', sk: 'Portugalsko', de: 'Portugal', fr: 'Portugal', es: 'Portugal', pt: 'Portugal', pl: 'Portugalia', uk: 'Португалія', bg: 'Португалия', it: 'Portogallo', vi: 'Bồ Đào Nha', sv: 'Portugal', no: 'Portugal' },
+    Belgium:     { cs: 'Belgie', sk: 'Belgicko', de: 'Belgien', fr: 'Belgique', es: 'Bélgica', pt: 'Bélgica', pl: 'Belgia', uk: 'Бельгія', bg: 'Белгия', it: 'Belgio', vi: 'Bỉ', sv: 'Belgien', no: 'Belgia' },
+    Netherlands: { cs: 'Nizozemsko', sk: 'Holandsko', de: 'Niederlande', fr: 'Pays-Bas', es: 'Países Bajos', pt: 'Países Baixos', pl: 'Holandia', uk: 'Нідерланди', bg: 'Нидерландия', it: 'Paesi Bassi', vi: 'Hà Lan', sv: 'Nederländerna', no: 'Nederland' },
+    Croatia:     { cs: 'Chorvatsko', sk: 'Chorvátsko', de: 'Kroatien', fr: 'Croatie', es: 'Croacia', pt: 'Croácia', pl: 'Chorwacja', uk: 'Хорватія', bg: 'Хърватия', it: 'Croazia', vi: 'Croatia', sv: 'Kroatien', no: 'Kroatia' },
+    England:     { cs: 'Anglie', sk: 'Anglicko', de: 'England', fr: 'Angleterre', es: 'Inglaterra', pt: 'Inglaterra', pl: 'Anglia', uk: 'Англія', bg: 'Англия', it: 'Inghilterra', vi: 'Anh', sv: 'England', no: 'England' },
+    Czechia:     { cs: 'Česko', sk: 'Česko', de: 'Tschechien', fr: 'Tchéquie', es: 'Chequia', pt: 'Chéquia', pl: 'Czechy', uk: 'Чехія', bg: 'Чехия', it: 'Cechia', vi: 'Séc', sv: 'Tjeckien', no: 'Tsjekkia' },
+    Scotland:    { cs: 'Skotsko', sk: 'Škótsko', de: 'Schottland', fr: 'Écosse', es: 'Escocia', pt: 'Escócia', pl: 'Szkocja', uk: 'Шотландія', bg: 'Шотландия', it: 'Scozia', vi: 'Scotland', sv: 'Skottland', no: 'Skottland' },
+    Austria:     { cs: 'Rakousko', sk: 'Rakúsko', de: 'Österreich', fr: 'Autriche', es: 'Austria', pt: 'Áustria', pl: 'Austria', uk: 'Австрія', bg: 'Австрия', it: 'Austria', vi: 'Áo', sv: 'Österrike', no: 'Østerrike' },
+    Switzerland: { cs: 'Švýcarsko', sk: 'Švajčiarsko', de: 'Schweiz', fr: 'Suisse', es: 'Suiza', pt: 'Suíça', pl: 'Szwajcaria', uk: 'Швейцарія', bg: 'Швейцария', it: 'Svizzera', vi: 'Thụy Sĩ', sv: 'Schweiz', no: 'Sveits' },
+    Greece:      { cs: 'Řecko', sk: 'Grécko', de: 'Griechenland', fr: 'Grèce', es: 'Grecia', pt: 'Grécia', pl: 'Grecja', uk: 'Греція', bg: 'Гърция', it: 'Grecia', vi: 'Hy Lạp', sv: 'Grekland', no: 'Hellas' },
+    Denmark:     { cs: 'Dánsko', sk: 'Dánsko', de: 'Dänemark', fr: 'Danemark', es: 'Dinamarca', pt: 'Dinamarca', pl: 'Dania', uk: 'Данія', bg: 'Дания', it: 'Danimarca', vi: 'Đan Mạch', sv: 'Danmark', no: 'Danmark' },
+    Poland:      { cs: 'Polsko', sk: 'Poľsko', de: 'Polen', fr: 'Pologne', es: 'Polonia', pt: 'Polónia', pl: 'Polska', uk: 'Польща', bg: 'Полша', it: 'Polonia', vi: 'Ba Lan', sv: 'Polen', no: 'Polen' },
+    Turkey:      { cs: 'Turecko', sk: 'Turecko', de: 'Türkei', fr: 'Turquie', es: 'Turquía', pt: 'Turquia', pl: 'Turcja', uk: 'Туреччина', bg: 'Турция', it: 'Turchia', vi: 'Thổ Nhĩ Kỳ', sv: 'Turkiet', no: 'Tyrkia' },
+    Ukraine:     { cs: 'Ukrajina', sk: 'Ukrajina', de: 'Ukraine', fr: 'Ukraine', es: 'Ucrania', pt: 'Ucrânia', pl: 'Ukraina', uk: 'Україна', bg: 'Украйна', it: 'Ucraina', vi: 'Ukraina', sv: 'Ukraina', no: 'Ukraina' },
+    Serbia:      { cs: 'Srbsko', sk: 'Srbsko', de: 'Serbien', fr: 'Serbie', es: 'Serbia', pt: 'Sérvia', pl: 'Serbia', uk: 'Сербія', bg: 'Сърбия', it: 'Serbia', vi: 'Serbia', sv: 'Serbien', no: 'Serbia' },
+    Hungary:     { cs: 'Maďarsko', sk: 'Maďarsko', de: 'Ungarn', fr: 'Hongrie', es: 'Hungría', pt: 'Hungria', pl: 'Węgry', uk: 'Угорщина', bg: 'Унгария', it: 'Ungheria', vi: 'Hungary', sv: 'Ungern', no: 'Ungarn' },
+    Sweden:      { cs: 'Švédsko', sk: 'Švédsko', de: 'Schweden', fr: 'Suède', es: 'Suecia', pt: 'Suécia', pl: 'Szwecja', uk: 'Швеція', bg: 'Швеция', it: 'Svezia', vi: 'Thụy Điển', sv: 'Sverige', no: 'Sverige' },
+    Norway:      { cs: 'Norsko', sk: 'Nórsko', de: 'Norwegen', fr: 'Norvège', es: 'Noruega', pt: 'Noruega', pl: 'Norwegia', uk: 'Норвегія', bg: 'Норвегия', it: 'Norvegia', vi: 'Na Uy', sv: 'Norge', no: 'Norge' },
+    Argentina:   { cs: 'Argentina', sk: 'Argentína', de: 'Argentinien', fr: 'Argentine', es: 'Argentina', pt: 'Argentina', pl: 'Argentyna', uk: 'Аргентина', bg: 'Аржентина', it: 'Argentina', vi: 'Argentina', sv: 'Argentina', no: 'Argentina' },
+    Brazil:      { cs: 'Brazílie', sk: 'Brazília', de: 'Brasilien', fr: 'Brésil', es: 'Brasil', pt: 'Brasil', pl: 'Brazylia', uk: 'Бразилія', bg: 'Бразилия', it: 'Brasile', vi: 'Brazil', sv: 'Brasilien', no: 'Brasil' },
+    Uruguay:     { cs: 'Uruguay', sk: 'Uruguaj', de: 'Uruguay', fr: 'Uruguay', es: 'Uruguay', pt: 'Uruguai', pl: 'Urugwaj', uk: 'Уругвай', bg: 'Уругвай', it: 'Uruguay', vi: 'Uruguay', sv: 'Uruguay', no: 'Uruguay' },
+    Colombia:    { cs: 'Kolumbie', sk: 'Kolumbia', de: 'Kolumbien', fr: 'Colombie', es: 'Colombia', pt: 'Colômbia', pl: 'Kolumbia', uk: 'Колумбія', bg: 'Колумбия', it: 'Colombia', vi: 'Colombia', sv: 'Colombia', no: 'Colombia' },
+    Japan:       { cs: 'Japonsko', sk: 'Japonsko', de: 'Japan', fr: 'Japon', es: 'Japón', pt: 'Japão', pl: 'Japonia', uk: 'Японія', bg: 'Япония', it: 'Giappone', vi: 'Nhật Bản', sv: 'Japan', no: 'Japan' },
+    Morocco:     { cs: 'Maroko', sk: 'Maroko', de: 'Marokko', fr: 'Maroc', es: 'Marruecos', pt: 'Marrocos', pl: 'Maroko', uk: 'Марокко', bg: 'Мароко', it: 'Marocco', vi: 'Ma-rốc', sv: 'Marocko', no: 'Marokko' },
+    USA:         { cs: 'USA', sk: 'USA', de: 'USA', fr: 'États-Unis', es: 'EE. UU.', pt: 'EUA', pl: 'USA', uk: 'США', bg: 'САЩ', it: 'USA', vi: 'Mỹ', sv: 'USA', no: 'USA' }
+  };
+
+  // Neevropské týmy (nesmí se objevit v Lize národů UEFA)
+  const NON_UEFA_TEAMS = ['Argentina', 'Brazil', 'Uruguay', 'Colombia', 'Japan', 'Morocco', 'USA', 'Mexico', 'South Korea', 'Senegal', 'Egypt', 'Nigeria', 'Canada', 'Australia'];
+  const UEFA_REPLACEMENTS = ['Netherlands', 'Croatia', 'Belgium', 'Spain', 'France', 'Germany', 'Italy', 'Portugal', 'Switzerland', 'Denmark'];
+
+  function getLang() {
+    let l = (document.documentElement.lang || navigator.language || 'en').slice(0, 2).toLowerCase();
+    if (l === 'nb' || l === 'nn') l = 'no';
+    return l;
+  }
+
   function getCurrentCountryCode() {
     try {
       for (let i = 0; i < localStorage.length; i++) {
@@ -104,7 +145,6 @@
     return 'cz';
   }
 
-  // Aktualizujeme i globální pole zemí CT (pokud existuje), aby se oficiální názvy ukázaly v tvorbě hráče i přestupech
   function patchGlobalCT() {
     try {
       if (typeof CT !== 'undefined' && Array.isArray(CT)) {
@@ -121,10 +161,11 @@
 
   function applyOfficialNamesToDOM() {
     patchGlobalCT();
+    const lang = getLang();
     const co = getCurrentCountryCode();
     const off = OFFICIAL_COMPETITIONS[co] || OFFICIAL_COMPETITIONS.cz;
 
-    // 1. Pokud je otevřené okno Ostatní soutěže (#comp_overlay), zjistíme, která země je tam zrovna vybraná
+    // 1. Přepis tlačítek úrovní v modalu Ostatní soutěže
     const compSel = document.getElementById('comp_country_sel');
     const modalCo = compSel ? compSel.value : co;
     const modalOff = OFFICIAL_COMPETITIONS[modalCo] || off;
@@ -139,19 +180,20 @@
       });
     }
 
-    // 2. Přepíšeme obecné názvy lig a pohárů v herním rozhraní (#app)
     const app = document.getElementById('app');
     if (!app) return;
 
+    // 2. Oprava neevropských soupeřů v Lize národů (pokud se objeví v kartě zápasu)
+    const isNationsLeague = /Nations League|Liga národů|Liga národov|Лига наций|Ліга націй/i.test(app.innerText);
+
     const replacements = [
-      // Obecné úrovně lig pro aktivní zemi hráče
       [/\b(1\.\s*Liga|Tier\s*1|1st\s*Tier|Premier\s*Tier)\b/g, off.tiers[0]],
       [/\b(2\.\s*Liga|Tier\s*2|2nd\s*Tier|Championship\s*Tier|FNL)\b/g, off.tiers[1]],
       [/\b(3\.\s*Liga|Tier\s*3|3rd\s*Tier|ČFL\/MSFL)\b/g, off.tiers[2]],
       [/\b(4\.\s*Liga|Tier\s*4|4th\s*Tier|Regional\s*Div(?:ision)?(?:\s*4)?|Divize)\b/g, off.tiers[3]],
-      // Domácí poháry
       [/\b(Domácí pohár|Domestic Cup|National Cup|Domáci pohár|Nationaler Pokal|Coupe Nationale|Copa Nacional|Taça Nacional)\b/gi, off.cup],
-      [/\b(Ligový pohár|League Cup|Super Cup|Superpohár)\b/gi, off.cup2]
+      // Superpohár přepisujeme POUZE pokud za ním ani před ním NENÍ "UEFA"
+      [/(?<!UEFA\s)\b(Ligový pohár|League Cup|Super Cup|Superpohár)\b(?!\s*UEFA)/gi, off.cup2]
     ];
 
     const walker = document.createTreeWalker(app, NodeFilter.SHOW_TEXT, null);
@@ -161,12 +203,41 @@
       if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'OPTION') continue;
       let val = node.nodeValue;
       let changed = false;
+
+      // V Lize národů nahradíme případného neevropského soupeře za evropského
+      if (isNationsLeague && /Nations League|Liga národů|Liga národov/i.test(val)) {
+        for (let i = 0; i < NON_UEFA_TEAMS.length; i++) {
+          const nonEu = NON_UEFA_TEAMS[i];
+          const re = new RegExp(`\\b${nonEu}\\b`, 'g');
+          if (re.test(val)) {
+            val = val.replace(re, UEFA_REPLACEMENTS[i % UEFA_REPLACEMENTS.length]);
+            changed = true;
+          }
+        }
+      }
+
+      // Překlad názvů reprezentací do aktivního jazyka
+      if (lang !== 'en') {
+        for (const [enName, map] of Object.entries(NAT_NAMES)) {
+          const translated = map[lang];
+          if (translated && translated !== enName && val.includes(enName)) {
+            const re = new RegExp(`\\b${enName}\\b`, 'g');
+            if (re.test(val)) {
+              val = val.replace(re, translated);
+              changed = true;
+            }
+          }
+        }
+      }
+
+      // Oficiální názvy lig a domácích pohárů
       for (const [regex, target] of replacements) {
         if (regex.test(val) && !val.includes(target)) {
           val = val.replace(regex, target);
           changed = true;
         }
       }
+
       if (changed) node.nodeValue = val;
     }
   }
