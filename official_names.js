@@ -81,7 +81,7 @@
   };
 
   // Všechny názvy domácích pohárů (pro správné rozpoznání v detailech Síně slávy)
-  const ALL_CUPS_1 = Object.values(OFFICIAL_COMPETITIONS).map(x => x.cup);
+  const ALL_CUPS_1 = [...Object.values(OFFICIAL_COMPETITIONS).map(x => x.cup), 'MOL Pohár'];
   const ALL_CUPS_2 = Object.values(OFFICIAL_COMPETITIONS).map(x => x.cup2);
 
   // Názvy kategorií v Síni slávy a popisek pro Superpohár UEFA ve všech 14 jazycích
@@ -275,28 +275,33 @@
   function patchHallOfFame(lang, off) {
     const ht = HALL_TXT[lang] || HALL_TXT.en;
     const seasonSec = document.getElementById('season');
-    if (seasonSec && !seasonSec.classList.contains('hidden')) {
-      // V Síni slávy má každá trofej svou ikonu (🥇 🥈 🛡️ ⭐ ...)
-      const items = seasonSec.querySelectorAll('div');
-      items.forEach(div => {
-        if (div.children.length > 0) return;
-        const txt = (div.textContent || '').trim();
-        if (!txt) return;
+    if (seasonSec) {
+      // Projdeme všechny textové uzly přímo v Síni slávy
+      const w = document.createTreeWalker(seasonSec, NodeFilter.SHOW_TEXT, null);
+      let n;
+      while ((n = w.nextNode())) {
+        const txt = (n.nodeValue || '').trim();
+        if (!txt) continue;
 
-        // 1. Kategorie Národní pohár (místo pevného "MOL Cup" / "FA Cup")
-        if (ALL_CUPS_1.includes(txt) || /^(Domácí pohár|Domestic Cup|National Cup|Domáci pohár|MOL Pohár)$/i.test(txt)) {
-          div.textContent = ht.natCup;
+        // 1. Kategorie Národní pohár (místo pevného "MOL Pohár" / "MOL Cup" / "FA Cup")
+        if (ALL_CUPS_1.some(c => c.toLowerCase() === txt.toLowerCase()) || /^(Domácí pohár|Domestic Cup|National Cup|Domáci pohár|MOL\s*Pohár|MOL\s*Cup)$/i.test(txt)) {
+          n.nodeValue = n.nodeValue.replace(txt, ht.natCup);
         }
-        // 2. Kategorie Národní Superpohár vs. Superpohár UEFA (poznáme podle ikony 🛡️ v rodiči)
-        else if (ALL_CUPS_2.includes(txt) || /^(Ligový pohár|League Cup|Superpohár|Super Cup|UEFA Super Cup|Superpohár UEFA)$/i.test(txt)) {
-          const cardHtml = div.parentElement ? div.parentElement.innerHTML : '';
-          if (cardHtml.includes('🛡') || cardHtml.includes('uefa') || cardHtml.includes('UEFA')) {
-            div.textContent = ht.uefaSuper;
+        // 2. Kategorie Národní Superpohár vs. Superpohár UEFA (4. políčko se štítem 🛡️)
+        else if (ALL_CUPS_2.some(c => c.toLowerCase() === txt.toLowerCase()) || /^(Ligový pohár|League Cup|Superpohár|Super Cup|UEFA Super Cup|Superpohár UEFA)$/i.test(txt)) {
+          const box = n.parentElement ? n.parentElement.closest('div[onclick], .tr-item, div') : null;
+          const parentBox = box && box.parentElement ? box.parentElement : box;
+          const cardHtml = (box ? box.innerHTML : '') + (parentBox ? parentBox.innerHTML : '');
+          // 4. trofej v mřížce (index 3) nebo trofej se štítem 🛡️ je vždy Superpohár UEFA
+          const allBoxes = Array.from(seasonSec.querySelectorAll('[onclick]'));
+          const idx = box ? allBoxes.indexOf(box.closest('[onclick]')) : -1;
+          if (idx === 3 || cardHtml.includes('🛡') || /uefa/i.test(cardHtml)) {
+            n.nodeValue = n.nodeValue.replace(txt, ht.uefaSuper);
           } else {
-            div.textContent = ht.natSuper;
+            n.nodeValue = n.nodeValue.replace(txt, ht.natSuper);
           }
         }
-      });
+      }
     }
 
     // 3. Oprava modalu po kliknutí na trofej v Síni slávy (#modal)
@@ -305,11 +310,10 @@
       const card = modal.querySelector('.card');
       if (card) {
         const html = card.innerHTML;
-        // Pokud jde o detail Superpoháru UEFA (má štít 🛡️ nebo se jedná o 4. trofej)
+        // Pokud jde o detail Superpoháru UEFA (má štít 🛡️)
         if (html.includes('🛡') || /UEFA\s*Super|Superpohár\s*UEFA/i.test(html)) {
           const h = card.querySelector('h2, h3');
           if (h) h.innerHTML = '🛡️ ' + ht.uefaSuper;
-          // Nahradíme případný prázdný / špatný popisek tvým přesným textem
           card.querySelectorAll('p, div').forEach(el => {
             if (el.children.length === 0 && /0x|Win|Vyhraj|Champions|Superpohár|Československý/i.test(el.textContent) && !el.textContent.includes(ht.uefaSuper)) {
               el.textContent = ht.uefaSuperHint;
@@ -325,17 +329,14 @@
             h.innerHTML = icon + (isSuper ? ht.natSuper : ht.natCup);
           }
 
-          // Projdeme jednotlivé řádky výher a nad každý přidáme přesný oficiální název poháru dané země
           card.querySelectorAll('div, li, p').forEach(row => {
             if (row.dataset.cupLabeled === '1') return;
             const rTxt = (row.innerText || '').trim();
-            // Řádek historie obvykle obsahuje sezónu / rok (např. 2026 nebo Sezóna 1) a název klubu
             if (/\b(20\d\d|Sez[oó]na|Season|Saison)\b/i.test(rTxt) && rTxt.length < 180) {
               const guessedCo = guessCountryFromClubText(rTxt);
               const guessedOff = OFFICIAL_COMPETITIONS[guessedCo] || off;
               const specificCupName = isSuper ? guessedOff.cup2 : guessedOff.cup;
 
-              // Přepíšeme obecný název v řádku na konkrétní pohár a přidáme horní štítek s názvem poháru
               const badge = document.createElement('div');
               badge.style.cssText = 'font-size:11px;font-weight:900;color:#ffd23f;margin-bottom:2px;letter-spacing:0.4px;';
               badge.textContent = '🏆 ' + specificCupName;
