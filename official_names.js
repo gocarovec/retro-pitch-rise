@@ -1,4 +1,4 @@
-/* Pitch Rise – Oficiální názvy lig, pohárů, překlady reprezentací a oprava Síně slávy */
+/* Pitch Rise – Oficiální názvy lig, pohárů, překlady reprezentací a Síň slávy */
 (() => {
   'use strict';
 
@@ -6,173 +6,224 @@
     cz: {
       tiers: ['Chance Liga', 'Chance Národní Liga', 'ČFL / MSFL', '4. Česká fotbalová liga (Divize)'],
       cup: 'MOL Cup',
-      cup2: 'Československý Superpohár'
+      leagueCup: 'Ligový pohár',
+      superCup: 'Československý Superpohár'
     },
     en: {
       tiers: ['Premier League', 'EFL Championship', 'EFL League One', 'EFL League Two'],
       cup: 'Emirates FA Cup',
-      cup2: 'Carabao Cup'
+      leagueCup: 'Carabao Cup',
+      superCup: 'FA Community Shield'
     },
     es: {
       tiers: ['LaLiga EA Sports', 'LaLiga Hypermotion', 'Primera Federación', 'Segunda Federación'],
       cup: 'Copa del Rey',
-      cup2: 'Supercopa de España'
+      leagueCup: 'Copa de la Liga',
+      superCup: 'Supercopa de España'
     },
     it: {
       tiers: ['Serie A Enilive', 'Serie BKT', 'Serie C NOW', 'Serie D'],
       cup: 'Coppa Italia Frecciarossa',
-      cup2: 'Supercoppa Italiana'
+      leagueCup: 'Coppa di Lega',
+      superCup: 'Supercoppa Italiana'
     },
     de: {
       tiers: ['Bundesliga', '2. Bundesliga', '3. Liga', 'Regionalliga'],
       cup: 'DFB-Pokal',
-      cup2: 'DFL-Supercup'
+      leagueCup: 'DFL-Ligapokal',
+      superCup: 'DFL-Supercup'
     },
     fr: {
       tiers: ["Ligue 1 McDonald's", 'Ligue 2 BKT', 'Championnat National', 'National 2'],
       cup: 'Coupe de France',
-      cup2: 'Trophée des Champions'
+      leagueCup: 'Coupe de la Ligue',
+      superCup: 'Trophée des Champions'
     },
     nl: {
       tiers: ['Eredivisie', 'Keuken Kampioen Divisie', 'Tweede Divisie', 'Derde Divisie'],
       cup: 'TOTO KNVB Beker',
-      cup2: 'Johan Cruijff Schaal'
+      leagueCup: 'League Cup',
+      superCup: 'Johan Cruijff Schaal'
     },
     pt: {
       tiers: ['Liga Portugal Betclic', 'Liga Portugal 2 Meu Super', 'Liga 3', 'Campeonato de Portugal'],
       cup: 'Taça de Portugal Generali',
-      cup2: 'Allianz Cup'
+      leagueCup: 'Allianz Cup',
+      superCup: 'Supertaça Cândido de Oliveira'
     },
     be: {
       tiers: ['Jupiler Pro League', 'Challenger Pro League', 'Eerste Nationale', 'Tweede Afdeling'],
       cup: 'Croky Cup',
-      cup2: 'Belgian Super Cup'
+      leagueCup: 'League Cup',
+      superCup: 'Belgian Super Cup'
     },
     tr: {
       tiers: ['Trendyol Süper Lig', 'Trendyol 1. Lig', 'Nesine 2. Lig', 'Nesine 3. Lig'],
       cup: 'Ziraat Türkiye Kupası',
-      cup2: 'Turkcell Süper Kupa'
+      leagueCup: 'League Cup',
+      superCup: 'Turkcell Süper Kupa'
     },
     sc: {
       tiers: ['William Hill Premiership', 'William Hill Championship', 'William Hill League One', 'William Hill League Two'],
       cup: 'Scottish Gas Scottish Cup',
-      cup2: 'Premier Sports Cup'
+      leagueCup: 'Premier Sports Cup',
+      superCup: 'Scottish Super Cup'
     },
     at: {
       tiers: ['ADMIRAL Bundesliga', 'ADMIRAL 2. Liga', 'Regionalliga', 'Landesliga'],
       cup: 'UNIQA ÖFB Cup',
-      cup2: 'ÖFB-Supercup'
+      leagueCup: 'League Cup',
+      superCup: 'ÖFB-Supercup'
     },
     ch: {
       tiers: ['Credit Suisse Super League', 'dieci Challenge League', 'Hoval Promotion League', '1. Liga Classic'],
       cup: 'Schweizer Cup',
-      cup2: 'Swiss Super Cup'
+      leagueCup: 'League Cup',
+      superCup: 'Swiss Super Cup'
     },
     gr: {
       tiers: ['Stoiximan Super League', 'Super League 2', 'Gamma Ethniki', 'EPS Regional League'],
       cup: 'Greek Football Cup',
-      cup2: 'Greek Super Cup'
+      leagueCup: 'League Cup',
+      superCup: 'Greek Super Cup'
     },
     dk: {
       tiers: ['3F Superliga', 'NordicBet Liga', '2. Division', '3. Division'],
       cup: 'Oddset Pokalen',
-      cup2: 'Danish Super Cup'
+      leagueCup: 'League Cup',
+      superCup: 'Danish Super Cup'
     }
   };
 
-  // Všechny názvy domácích pohárů (pro správné rozpoznání v detailech Síně slávy)
-  const ALL_CUPS_1 = [...Object.values(OFFICIAL_COMPETITIONS).map(x => x.cup), 'MOL Pohár'];
-  const ALL_CUPS_2 = Object.values(OFFICIAL_COMPETITIONS).map(x => x.cup2);
-
-  // Názvy kategorií v Síni slávy a popisek pro Superpohár UEFA ve všech 14 jazycích
   const HALL_TXT = {
     en: {
       natCup: 'National Cup',
+      leagueCup: 'League Cup',
       natSuper: 'National Super Cup',
       uefaSuper: 'UEFA Super Cup',
-      uefaSuperHint: 'Win the Champions League or Europa League to qualify for the UEFA Super Cup.'
+      locked: 'Locked',
+      uefaSuperHint: 'Win the Champions League or Europa League, then you will play in the UEFA Super Cup.',
+      close: 'CLOSE'
     },
     cs: {
       natCup: 'Národní pohár',
+      leagueCup: 'Ligový pohár',
       natSuper: 'Národní Superpohár',
       uefaSuper: 'Superpohár UEFA',
-      uefaSuperHint: 'Vyhraj Ligu mistrů nebo Evropskou ligu, pak se zúčastníš Superpoháru UEFA.'
+      locked: 'Zamčeno',
+      uefaSuperHint: 'Vyhraj Ligu mistrů nebo Evropskou ligu, pak se zúčastníš Superpoháru UEFA.',
+      close: 'ZAVŘÍT'
     },
     sk: {
       natCup: 'Národný pohár',
+      leagueCup: 'Ligový pohár',
       natSuper: 'Národný Superpohár',
       uefaSuper: 'Superpohár UEFA',
-      uefaSuperHint: 'Vyhraj Ligu majstrov alebo Európsku ligu, potom sa zúčastníš Superpohára UEFA.'
+      locked: 'Zamknuté',
+      uefaSuperHint: 'Vyhraj Ligu majstrov alebo Európsku ligu, potom sa zúčastníš Superpohára UEFA.',
+      close: 'ZAVRIEŤ'
     },
     de: {
       natCup: 'Nationaler Pokal',
+      leagueCup: 'Ligapokal',
       natSuper: 'Nationaler Supercup',
       uefaSuper: 'UEFA-Superpokal',
-      uefaSuperHint: 'Gewinne die Champions League oder Europa League, um am UEFA-Superpokal teilzunehmen.'
+      locked: 'Gesperrt',
+      uefaSuperHint: 'Gewinne die Champions League oder Europa League, um am UEFA-Superpokal teilzunehmen.',
+      close: 'SCHLIESSEN'
     },
     fr: {
       natCup: 'Coupe Nationale',
+      leagueCup: 'Coupe de la Ligue',
       natSuper: 'Supercoupe Nationale',
       uefaSuper: 'Supercoupe de l’UEFA',
-      uefaSuperHint: 'Remportez la Ligue des Champions ou la Ligue Europa pour participer à la Supercoupe de l’UEFA.'
+      locked: 'Verrouillé',
+      uefaSuperHint: 'Remportez la Ligue des Champions ou la Ligue Europa pour participer à la Supercoupe de l’UEFA.',
+      close: 'FERMER'
     },
     es: {
       natCup: 'Copa Nacional',
+      leagueCup: 'Copa de la Liga',
       natSuper: 'Supercopa Nacional',
       uefaSuper: 'Supercopa de la UEFA',
-      uefaSuperHint: 'Gana la Champions League o la Europa League para disputar la Supercopa de la UEFA.'
+      locked: 'Bloqueado',
+      uefaSuperHint: 'Gana la Champions League o la Europa League para disputar la Supercopa de la UEFA.',
+      close: 'CERRAR'
     },
     pt: {
       natCup: 'Taça Nacional',
+      leagueCup: 'Taça da Liga',
       natSuper: 'Supertaça Nacional',
       uefaSuper: 'Supertaça Europeia',
-      uefaSuperHint: 'Vence a Liga dos Campeões ou a Liga Europa para participares na Supertaça Europeia.'
+      locked: 'Bloqueado',
+      uefaSuperHint: 'Vence a Liga dos Campeões ou a Liga Europa para participares na Supertaça Europeia.',
+      close: 'FECHAR'
     },
     uk: {
       natCup: 'Національний кубок',
+      leagueCup: 'Кубок ліги',
       natSuper: 'Національний Суперкубок',
       uefaSuper: 'Суперкубок УЄФА',
-      uefaSuperHint: 'Виграй Лігу чемпіонів або Лігу Європи, щоб зіграти в Суперкубку УЄФА.'
+      locked: 'Заблоковано',
+      uefaSuperHint: 'Виграй Лігу чемпіонів або Лігу Європи, щоб зіграти в Суперкубку УЄФА.',
+      close: 'ЗАКРИТИ'
     },
     pl: {
       natCup: 'Puchar Krajowy',
+      leagueCup: 'Puchar Ligi',
       natSuper: 'Superpuchar Krajowy',
       uefaSuper: 'Superpuchar UEFA',
-      uefaSuperHint: 'Wygraj Ligę Mistrzów lub Ligę Europy, aby zagrać w Superpucharze UEFA.'
+      locked: 'Zablokowane',
+      uefaSuperHint: 'Wygraj Ligę Mistrzów lub Ligę Europy, aby zagrać w Superpucharze UEFA.',
+      close: 'ZAMKNIJ'
     },
     bg: {
       natCup: 'Национална купа',
+      leagueCup: 'Купа на лигата',
       natSuper: 'Национална Суперкупа',
       uefaSuper: 'Суперкупа на УЕФА',
-      uefaSuperHint: 'Спечели Шампионската лига или Лига Европа, за да участваш за Суперкупата на УЕФА.'
+      locked: 'Заключено',
+      uefaSuperHint: 'Спечели Шампионската лига или Лига Европа, за да участваш за Суперкупата на УЕФА.',
+      close: 'ЗАТВОРИ'
     },
     it: {
       natCup: 'Coppa Nazionale',
+      leagueCup: 'Coppa di Lega',
       natSuper: 'Supercoppa Nazionale',
       uefaSuper: 'Supercoppa UEFA',
-      uefaSuperHint: 'Vinci la Champions League o l’Europa League per partecipare alla Supercoppa UEFA.'
+      locked: 'Bloccato',
+      uefaSuperHint: 'Vinci la Champions League o l’Europa League per partecipare alla Supercoppa UEFA.',
+      close: 'CHIUDI'
     },
     vi: {
       natCup: 'Cúp Quốc gia',
+      leagueCup: 'Cúp Liên đoàn',
       natSuper: 'Siêu cúp Quốc gia',
       uefaSuper: 'Siêu cúp UEFA',
-      uefaSuperHint: 'Vô địch Champions League hoặc Europa League để tham dự Siêu cúp UEFA.'
+      locked: 'Đã khóa',
+      uefaSuperHint: 'Vô địch Champions League hoặc Europa League để tham dự Siêu cúp UEFA.',
+      close: 'ĐÓNG'
     },
     sv: {
       natCup: 'Inhemsk cup',
+      leagueCup: 'Ligacupen',
       natSuper: 'Inhemsk Supercup',
       uefaSuper: 'UEFA Super Cup',
-      uefaSuperHint: 'Vinn Champions League eller Europa League för att spela i UEFA Super Cup.'
+      locked: 'Låst',
+      uefaSuperHint: 'Vinn Champions League eller Europa League för att spela i UEFA Super Cup.',
+      close: 'STÄNG'
     },
     no: {
       natCup: 'Nasjonal cup',
+      leagueCup: 'Ligacupen',
       natSuper: 'Nasjonal Supercup',
       uefaSuper: 'UEFA Super Cup',
-      uefaSuperHint: 'Vinn Champions League eller Europa League for å delta i UEFA Super Cup.'
+      locked: 'Låst',
+      uefaSuperHint: 'Vinn Champions League eller Europa League for å delta i UEFA Super Cup.',
+      close: 'LUKK'
     }
   };
 
-  // Překlady jmen reprezentací do zvoleného jazyka
   const NAT_NAMES = {
     Spain:       { cs: 'Španělsko', sk: 'Španielsko', de: 'Spanien', fr: 'Espagne', es: 'España', pt: 'Espanha', pl: 'Hiszpania', uk: 'Іспанія', bg: 'Испания', it: 'Spagna', vi: 'Tây Ban Nha', sv: 'Spanien', no: 'Spania' },
     France:      { cs: 'Francie', sk: 'Francúzsko', de: 'Frankreich', fr: 'France', es: 'Francia', pt: 'França', pl: 'Francja', uk: 'Франція', bg: 'Франция', it: 'Francia', vi: 'Pháp', sv: 'Frankrike', no: 'Frankrike' },
@@ -236,7 +287,6 @@
     return 'cz';
   }
 
-  // Zjistí zemi podle názvu klubu z historie trofeje (např. PSG -> fr, Arsenal -> en, Dukla Praha -> cz)
   function guessCountryFromClubText(text) {
     const t = text.toLowerCase();
     if (/(paris|psg|monaco|marseille|lyon|lille|nice|lens|rennes|brest|reims|toulouse|nantes)/i.test(t)) return 'fr';
@@ -271,75 +321,105 @@
     } catch (e) {}
   }
 
-  // Oprava Síň slávy (#season) – obecné kategorie + správný Superpohár UEFA
+  // Oprava Síň slávy (#season) podle přesných pozic trofejí:
+  // [0]=Ligové tituly, [1]=Národní pohár (🥇), [2]=Ligový pohár (🥈), [3]=Národní Superpohár (🛡️) + přidání 14. trofeje Superpohár UEFA
   function patchHallOfFame(lang, off) {
     const ht = HALL_TXT[lang] || HALL_TXT.en;
     const seasonSec = document.getElementById('season');
     if (seasonSec) {
-      // Projdeme všechny textové uzly přímo v Síni slávy
-      const w = document.createTreeWalker(seasonSec, NodeFilter.SHOW_TEXT, null);
-      let n;
-      while ((n = w.nextNode())) {
-        const txt = (n.nodeValue || '').trim();
-        if (!txt) continue;
+      const items = Array.from(seasonSec.querySelectorAll('[onclick]')).filter(el => !el.id || el.id !== 'uefa_supercup_tile');
 
-        // 1. Kategorie Národní pohár (místo pevného "MOL Pohár" / "MOL Cup" / "FA Cup")
-        if (ALL_CUPS_1.some(c => c.toLowerCase() === txt.toLowerCase()) || /^(Domácí pohár|Domestic Cup|National Cup|Domáci pohár|MOL\s*Pohár|MOL\s*Cup)$/i.test(txt)) {
-          n.nodeValue = n.nodeValue.replace(txt, ht.natCup);
-        }
-        // 2. Kategorie Národní Superpohár vs. Superpohár UEFA (4. políčko se štítem 🛡️)
-        else if (ALL_CUPS_2.some(c => c.toLowerCase() === txt.toLowerCase()) || /^(Ligový pohár|League Cup|Superpohár|Super Cup|UEFA Super Cup|Superpohár UEFA)$/i.test(txt)) {
-          const box = n.parentElement ? n.parentElement.closest('div[onclick], .tr-item, div') : null;
-          const parentBox = box && box.parentElement ? box.parentElement : box;
-          const cardHtml = (box ? box.innerHTML : '') + (parentBox ? parentBox.innerHTML : '');
-          // 4. trofej v mřížce (index 3) nebo trofej se štítem 🛡️ je vždy Superpohár UEFA
-          const allBoxes = Array.from(seasonSec.querySelectorAll('[onclick]'));
-          const idx = box ? allBoxes.indexOf(box.closest('[onclick]')) : -1;
-          if (idx === 3 || cardHtml.includes('🛡') || /uefa/i.test(cardHtml)) {
-            n.nodeValue = n.nodeValue.replace(txt, ht.uefaSuper);
-          } else {
-            n.nodeValue = n.nodeValue.replace(txt, ht.natSuper);
+      // 2. políčko (index 1, 🥇) = Národní pohár
+      if (items[1]) {
+        const label = Array.from(items[1].querySelectorAll('div, span')).pop();
+        if (label && label.textContent.trim() !== ht.natCup) label.textContent = ht.natCup;
+      }
+      // 3. políčko (index 2, 🥈) = Ligový pohár
+      if (items[2]) {
+        const label = Array.from(items[2].querySelectorAll('div, span')).pop();
+        if (label && label.textContent.trim() !== ht.leagueCup) label.textContent = ht.leagueCup;
+      }
+      // 4. políčko (index 3, 🛡️) = Národní Superpohár
+      if (items[3]) {
+        const label = Array.from(items[3].querySelectorAll('div, span')).pop();
+        if (label && label.textContent.trim() !== ht.natSuper) label.textContent = ht.natSuper;
+      }
+
+      // Přidání 14. políčka: Superpohár UEFA (hned za Zlatý míč)
+      if (items.length >= 13 && !document.getElementById('uefa_supercup_tile')) {
+        const lastTile = items[items.length - 1];
+        const grid = lastTile.parentElement;
+        if (grid) {
+          const clone = lastTile.cloneNode(true);
+          clone.id = 'uefa_supercup_tile';
+          clone.removeAttribute('onclick');
+          clone.style.cursor = 'pointer';
+
+          const parts = clone.querySelectorAll('div, span');
+          if (parts.length >= 3) {
+            parts[0].textContent = '🏆';
+            parts[1].textContent = '0';
+            parts[parts.length - 1].textContent = ht.uefaSuper;
           }
+
+          clone.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const modal = document.getElementById('modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.innerHTML = `
+              <div class="card" style="max-width:380px;margin:auto;padding:16px;background:#136b36;border:2px solid #81c784;border-radius:10px;color:#fff;">
+                <h3 style="margin:0 0 10px;color:#ffd23f;font-size:15px;">🏆 ${ht.uefaSuper}</h3>
+                <div style="font-size:13px;font-weight:700;margin-bottom:10px;">🔒 ${ht.locked}</div>
+                <p style="font-size:13px;line-height:1.5;margin:0 0 16px;">${ht.uefaSuperHint}</p>
+                <button id="close_uefa_sc_modal" style="width:100%;min-height:42px;background:#ffd23f;color:#0b2414;font-weight:900;border:none;border-radius:8px;cursor:pointer;">${ht.close}</button>
+              </div>
+            `;
+            document.getElementById('close_uefa_sc_modal').onclick = () => modal.classList.add('hidden');
+          };
+
+          grid.appendChild(clone);
+        }
+      } else if (document.getElementById('uefa_supercup_tile')) {
+        const tile = document.getElementById('uefa_supercup_tile');
+        const parts = tile.querySelectorAll('div, span');
+        if (parts.length >= 3 && parts[parts.length - 1].textContent !== ht.uefaSuper) {
+          parts[parts.length - 1].textContent = ht.uefaSuper;
         }
       }
     }
 
-    // 3. Oprava modalu po kliknutí na trofej v Síni slávy (#modal)
+    // Oprava modalu po kliknutí na Národní pohár / Ligový pohár / Národní Superpohár
     const modal = document.getElementById('modal');
     if (modal && !modal.classList.contains('hidden')) {
       const card = modal.querySelector('.card');
       if (card) {
         const html = card.innerHTML;
-        // Pokud jde o detail Superpoháru UEFA (má štít 🛡️)
-        if (html.includes('🛡') || /UEFA\s*Super|Superpohár\s*UEFA/i.test(html)) {
-          const h = card.querySelector('h2, h3');
-          if (h) h.innerHTML = '🛡️ ' + ht.uefaSuper;
-          card.querySelectorAll('p, div').forEach(el => {
-            if (el.children.length === 0 && /0x|Win|Vyhraj|Champions|Superpohár|Československý/i.test(el.textContent) && !el.textContent.includes(ht.uefaSuper)) {
-              el.textContent = ht.uefaSuperHint;
-            }
-          });
-        }
-        // Pokud jde o detail Národního poháru nebo Národního Superpoháru -> nad každou výhru vypíšeme přesný pohár té země!
-        else if (html.includes(ht.natCup) || html.includes(ht.natSuper) || ALL_CUPS_1.some(c => html.includes(c)) || ALL_CUPS_2.some(c => html.includes(c))) {
-          const isSuper = html.includes(ht.natSuper) || ALL_CUPS_2.some(c => html.includes(c));
-          const h = card.querySelector('h2, h3');
-          if (h) {
-            const icon = isSuper ? '🥈 ' : '🥇 ';
-            h.innerHTML = icon + (isSuper ? ht.natSuper : ht.natCup);
-          }
+        const h = card.querySelector('h2, h3');
 
+        let categoryType = null; // 'cup' | 'leagueCup' | 'superCup'
+        if (html.includes('🥇') || /domácího poháru|domestic cup|MOL Pohár|MOL Cup/i.test(html)) categoryType = 'cup';
+        else if (html.includes('🥈') || /ligového poháru|league cup/i.test(html)) categoryType = 'leagueCup';
+        else if (html.includes('🛡') || /Superpohár|Super Cup/i.test(html)) categoryType = 'superCup';
+
+        if (categoryType && h) {
+          if (categoryType === 'cup') h.innerHTML = '🥇 ' + ht.natCup;
+          if (categoryType === 'leagueCup') h.innerHTML = '🥈 ' + ht.leagueCup;
+          if (categoryType === 'superCup') h.innerHTML = '🛡️ ' + ht.natSuper;
+
+          // Nad každou vyhranou trofejí vypíšeme přesný pohár té země, kde jsi hrál!
           card.querySelectorAll('div, li, p').forEach(row => {
             if (row.dataset.cupLabeled === '1') return;
             const rTxt = (row.innerText || '').trim();
             if (/\b(20\d\d|Sez[oó]na|Season|Saison)\b/i.test(rTxt) && rTxt.length < 180) {
               const guessedCo = guessCountryFromClubText(rTxt);
               const guessedOff = OFFICIAL_COMPETITIONS[guessedCo] || off;
-              const specificCupName = isSuper ? guessedOff.cup2 : guessedOff.cup;
+              const specificName = categoryType === 'cup' ? guessedOff.cup : (categoryType === 'leagueCup' ? guessedOff.leagueCup : guessedOff.superCup);
 
               const badge = document.createElement('div');
               badge.style.cssText = 'font-size:11px;font-weight:900;color:#ffd23f;margin-bottom:2px;letter-spacing:0.4px;';
-              badge.textContent = '🏆 ' + specificCupName;
+              badge.textContent = '🏆 ' + specificName;
               row.prepend(badge);
               row.dataset.cupLabeled = '1';
             }
@@ -355,7 +435,6 @@
     const co = getCurrentCountryCode();
     const off = OFFICIAL_COMPETITIONS[co] || OFFICIAL_COMPETITIONS.cz;
 
-    // Přepis tlačítek úrovní v modalu Ostatní soutěže
     const compSel = document.getElementById('comp_country_sel');
     const modalCo = compSel ? compSel.value : co;
     const modalOff = OFFICIAL_COMPETITIONS[modalCo] || off;
@@ -383,7 +462,8 @@
       [/\b(3\.\s*Liga|Tier\s*3|3rd\s*Tier|ČFL\/MSFL)\b/g, off.tiers[2]],
       [/\b(4\.\s*Liga|Tier\s*4|4th\s*Tier|Regional\s*Div(?:ision)?(?:\s*4)?|Divize)\b/g, off.tiers[3]],
       [/\b(Domácí pohár|Domestic Cup|National Cup|Domáci pohár|Nationaler Pokal|Coupe Nationale|Copa Nacional|Taça Nacional)\b/gi, off.cup],
-      [/(?<!UEFA\s)\b(Ligový pohár|League Cup|Super Cup|Superpohár)\b(?!\s*UEFA)/gi, off.cup2]
+      [/\b(Ligový pohár|League Cup)\b/gi, off.leagueCup],
+      [/(?<!UEFA\s)\b(Super Cup|Superpohár)\b(?!\s*UEFA)/gi, off.superCup]
     ];
 
     const walker = document.createTreeWalker(app, NodeFilter.SHOW_TEXT, null);
@@ -393,13 +473,12 @@
       if (!parent) continue;
       const parentTag = parent.tagName;
       if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'OPTION') continue;
-      // V Síni slávy (#season) nepřepisujeme názvy trofejí na konkrétní pohár jedné země (tam patří obecné "Národní pohár")
+      // V Síni slávy (#season) nepřepisujeme názvy trofejí na pohár jedné země
       if (parent.closest('#season')) continue;
 
       let val = node.nodeValue;
       let changed = false;
 
-      // V Lize národů nahradíme případného neevropského soupeře za evropského
       if (isNationsLeague && /Nations League|Liga národů|Liga národov/i.test(val)) {
         for (let i = 0; i < NON_UEFA_TEAMS.length; i++) {
           const nonEu = NON_UEFA_TEAMS[i];
@@ -411,7 +490,6 @@
         }
       }
 
-      // Překlad názvů reprezentací do aktivního jazyka
       if (lang !== 'en') {
         for (const [enName, map] of Object.entries(NAT_NAMES)) {
           const translated = map[lang];
@@ -425,7 +503,6 @@
         }
       }
 
-      // Oficiální názvy lig a domácích pohárů
       for (const [regex, target] of replacements) {
         if (regex.test(val) && !val.includes(target)) {
           val = val.replace(regex, target);
