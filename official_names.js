@@ -1,4 +1,4 @@
-/* Pitch Rise – Oficiální názvy lig, pohárů, překlady reprezentací a Síň slávy */
+/* Pitch Rise – Oficiální názvy lig, pohárů, překlady reprezentací a Síň slávy (bez zamrzání) */
 (() => {
   'use strict';
 
@@ -33,7 +33,29 @@
       leagueCup: 'DFL-Ligapokal',
       superCup: 'DFL-Supercup'
     },
-    fr: {
+    fr: {/* Pitch Rise – Oficiální názvy lig, pohárů, překlady reprezentací a Síň slávy (bez zamrzání) */
+(() => {
+  'use strict';
+
+  const OFFICIAL_COMPETITIONS = {
+    cz: {
+      tiers: ['Chance Liga', 'Chance Národní Liga', 'ČFL / MSFL', '4. Česká fotbalová liga (Divize)'],
+      cup: 'MOL Cup',
+      leagueCup: 'Ligový pohár',
+      superCup: 'Československý Superpohár'
+    },
+    en: {
+      tiers: ['Premier League', 'EFL Championship', 'EFL League One', 'EFL League Two'],
+      cup: 'Emirates FA Cup',
+      leagueCup: 'Carabao Cup',
+      superCup: 'FA Community Shield'
+    },
+    es: {
+      tiers: ['LaLiga EA Sports', 'LaLiga Hypermotion', 'Primera Federación', 'Segunda Federación'],
+      cup: 'Copa del Rey',
+      leagueCup: 'Copa de la Liga',
+      superCup: 'Supercopa de España'
+    },
       tiers: ["Ligue 1 McDonald's", 'Ligue 2 BKT', 'Championnat National', 'National 2'],
       cup: 'Coupe de France',
       leagueCup: 'Coupe de la Ligue',
@@ -248,12 +270,7 @@
     Sweden:      { cs: 'Švédsko', sk: 'Švédsko', de: 'Schweden', fr: 'Suède', es: 'Suecia', pt: 'Suécia', pl: 'Szwecja', uk: 'Швеція', bg: 'Швеция', it: 'Svezia', vi: 'Thụy Điển', sv: 'Sverige', no: 'Sverige' },
     Norway:      { cs: 'Norsko', sk: 'Nórsko', de: 'Norwegen', fr: 'Norvège', es: 'Noruega', pt: 'Noruega', pl: 'Norwegia', uk: 'Норвегія', bg: 'Норвегия', it: 'Norvegia', vi: 'Na Uy', sv: 'Norge', no: 'Norge' },
     Argentina:   { cs: 'Argentina', sk: 'Argentína', de: 'Argentinien', fr: 'Argentine', es: 'Argentina', pt: 'Argentina', pl: 'Argentyna', uk: 'Аргентина', bg: 'Аржентина', it: 'Argentina', vi: 'Argentina', sv: 'Argentina', no: 'Argentina' },
-    Brazil:      { cs: 'Brazílie', sk: 'Brazília', de: 'Brasilien', fr: 'Brésil', es: 'Brasil', pt: 'Brasil', pl: 'Brazylia', uk: 'Бразилія', bg: 'Бразилия', it: 'Brasile', vi: 'Brazil', sv: 'Brasilien', no: 'Brasil' },
-    Uruguay:     { cs: 'Uruguay', sk: 'Uruguaj', de: 'Uruguay', fr: 'Uruguay', es: 'Uruguay', pt: 'Uruguai', pl: 'Urugwaj', uk: 'Уругвай', bg: 'Уругвай', it: 'Uruguay', vi: 'Uruguay', sv: 'Uruguay', no: 'Uruguay' },
-    Colombia:    { cs: 'Kolumbie', sk: 'Kolumbia', de: 'Kolumbien', fr: 'Colombie', es: 'Colombia', pt: 'Colômbia', pl: 'Kolumbia', uk: 'Колумбія', bg: 'Колумбия', it: 'Colombia', vi: 'Colombia', sv: 'Colombia', no: 'Colombia' },
-    Japan:       { cs: 'Japonsko', sk: 'Japonsko', de: 'Japan', fr: 'Japon', es: 'Japón', pt: 'Japão', pl: 'Japonia', uk: 'Японія', bg: 'Япония', it: 'Giappone', vi: 'Nhật Bản', sv: 'Japan', no: 'Japan' },
-    Morocco:     { cs: 'Maroko', sk: 'Maroko', de: 'Marokko', fr: 'Maroc', es: 'Marruecos', pt: 'Marrocos', pl: 'Maroko', uk: 'Марокко', bg: 'Мароко', it: 'Marocco', vi: 'Ma-rốc', sv: 'Marocko', no: 'Marokko' },
-    USA:         { cs: 'USA', sk: 'USA', de: 'USA', fr: 'États-Unis', es: 'EE. UU.', pt: 'EUA', pl: 'USA', uk: 'США', bg: 'САЩ', it: 'USA', vi: 'Mỹ', sv: 'USA', no: 'USA' }
+    Brazil:      { cs: 'Brazílie', sk: 'Brazília', de: 'Brasilien', fr: 'Brésil', es: 'Brasil', pt: 'Brasil', pl: 'Brazylia', uk: 'Бразилія', bg: 'Бразилия', it: 'Brasile', vi: 'Brazil', sv: 'Brasilien', no: 'Brasil' }
   };
 
   const NON_UEFA_TEAMS = ['Argentina', 'Brazil', 'Uruguay', 'Colombia', 'Japan', 'Morocco', 'USA', 'Mexico', 'South Korea', 'Senegal', 'Egypt', 'Nigeria', 'Canada', 'Australia'];
@@ -307,45 +324,29 @@
     return getCurrentCountryCode();
   }
 
-  function patchGlobalCT() {
-    try {
-      if (typeof CT !== 'undefined' && Array.isArray(CT)) {
-        CT.forEach(c => {
-          const off = OFFICIAL_COMPETITIONS[c[0]];
-          if (off) {
-            if (Array.isArray(c[3])) c[3] = [...off.tiers];
-            if (Array.isArray(c[4])) c[4] = [...off.tiers];
-          }
-        });
-      }
-    } catch (e) {}
-  }
-
-  // Oprava Síň slávy (#season) podle přesných pozic trofejí:
-  // [0]=Ligové tituly, [1]=Národní pohár (🥇), [2]=Ligový pohár (🥈), [3]=Národní Superpohár (🛡️) + přidání 14. trofeje Superpohár UEFA
-  function patchHallOfFame(lang, off) {
+  function patchHallOfFame() {
+    const lang = getLang();
+    const co = getCurrentCountryCode();
+    const off = OFFICIAL_COMPETITIONS[co] || OFFICIAL_COMPETITIONS.cz;
     const ht = HALL_TXT[lang] || HALL_TXT.en;
-    const seasonSec = document.getElementById('season');
-    if (seasonSec) {
-      const items = Array.from(seasonSec.querySelectorAll('[onclick]')).filter(el => !el.id || el.id !== 'uefa_supercup_tile');
 
-      // 2. políčko (index 1, 🥇) = Národní pohár
+    const seasonSec = document.getElementById('season');
+    if (seasonSec && !seasonSec.classList.contains('hidden')) {
+      const items = Array.from(seasonSec.querySelectorAll('[onclick]')).filter(el => el.id !== 'uefa_supercup_tile');
+
       if (items[1]) {
         const label = Array.from(items[1].querySelectorAll('div, span')).pop();
         if (label && label.textContent.trim() !== ht.natCup) label.textContent = ht.natCup;
       }
-      // 3. políčko (index 2, 🥈) = Ligový pohár
       if (items[2]) {
         const label = Array.from(items[2].querySelectorAll('div, span')).pop();
         if (label && label.textContent.trim() !== ht.leagueCup) label.textContent = ht.leagueCup;
       }
-      // 4. políčko (index 3, 🛡️) = Národní Superpohár
       if (items[3]) {
         const label = Array.from(items[3].querySelectorAll('div, span')).pop();
         if (label && label.textContent.trim() !== ht.natSuper) label.textContent = ht.natSuper;
       }
 
-      // Přidání 14. políčka: Superpohár UEFA (hned za Zlatý míč)
       if (items.length >= 13 && !document.getElementById('uefa_supercup_tile')) {
         const lastTile = items[items.length - 1];
         const grid = lastTile.parentElement;
@@ -390,7 +391,6 @@
       }
     }
 
-    // Oprava modalu po kliknutí na Národní pohár / Ligový pohár / Národní Superpohár
     const modal = document.getElementById('modal');
     if (modal && !modal.classList.contains('hidden')) {
       const card = modal.querySelector('.card');
@@ -398,17 +398,16 @@
         const html = card.innerHTML;
         const h = card.querySelector('h2, h3');
 
-        let categoryType = null; // 'cup' | 'leagueCup' | 'superCup'
+        let categoryType = null;
         if (html.includes('🥇') || /domácího poháru|domestic cup|MOL Pohár|MOL Cup/i.test(html)) categoryType = 'cup';
         else if (html.includes('🥈') || /ligového poháru|league cup/i.test(html)) categoryType = 'leagueCup';
         else if (html.includes('🛡') || /Superpohár|Super Cup/i.test(html)) categoryType = 'superCup';
 
         if (categoryType && h) {
-          if (categoryType === 'cup') h.innerHTML = '🥇 ' + ht.natCup;
-          if (categoryType === 'leagueCup') h.innerHTML = '🥈 ' + ht.leagueCup;
-          if (categoryType === 'superCup') h.innerHTML = '🛡️ ' + ht.natSuper;
+          if (categoryType === 'cup' && !h.textContent.includes(ht.natCup)) h.innerHTML = '🥇 ' + ht.natCup;
+          if (categoryType === 'leagueCup' && !h.textContent.includes(ht.leagueCup)) h.innerHTML = '🥈 ' + ht.leagueCup;
+          if (categoryType === 'superCup' && !h.textContent.includes(ht.natSuper)) h.innerHTML = '🛡️ ' + ht.natSuper;
 
-          // Nad každou vyhranou trofejí vypíšeme přesný pohár té země, kde jsi hrál!
           card.querySelectorAll('div, li, p').forEach(row => {
             if (row.dataset.cupLabeled === '1') return;
             const rTxt = (row.innerText || '').trim();
@@ -429,94 +428,120 @@
     }
   }
 
-  function applyOfficialNamesToDOM() {
-    patchGlobalCT();
-    const lang = getLang();
-    const co = getCurrentCountryCode();
-    const off = OFFICIAL_COMPETITIONS[co] || OFFICIAL_COMPETITIONS.cz;
+  let running = false;
+  let timer = null;
 
-    const compSel = document.getElementById('comp_country_sel');
-    const modalCo = compSel ? compSel.value : co;
-    const modalOff = OFFICIAL_COMPETITIONS[modalCo] || off;
+  function scheduleUpdate() {
+    if (running) return;
+    clearTimeout(timer);
+    timer = setTimeout(applyOfficialNamesSafe, 120);
+  }
 
-    const compOverlay = document.getElementById('comp_overlay');
-    if (compOverlay && compOverlay.style.display !== 'none') {
-      const tierBtns = compOverlay.querySelectorAll('.comp_tier_btn');
-      tierBtns.forEach((btn, i) => {
-        if (modalOff.tiers[i] && btn.textContent.trim() !== modalOff.tiers[i]) {
-          btn.textContent = modalOff.tiers[i];
-        }
-      });
-    }
+  function applyOfficialNamesSafe() {
+    if (running) return;
+    running = true;
+    try {
+      const lang = getLang();
+      const co = getCurrentCountryCode();
+      const off = OFFICIAL_COMPETITIONS[co] || OFFICIAL_COMPETITIONS.cz;
 
-    patchHallOfFame(lang, off);
+      const compSel = document.getElementById('comp_country_sel');
+      const modalCo = compSel ? compSel.value : co;
+      const modalOff = OFFICIAL_COMPETITIONS[modalCo] || off;
 
-    const app = document.getElementById('app');
-    if (!app) return;
-
-    const isNationsLeague = /Nations League|Liga národů|Liga národov|Лига наций|Ліга націй/i.test(app.innerText);
-
-    const replacements = [
-      [/\b(1\.\s*Liga|Tier\s*1|1st\s*Tier|Premier\s*Tier)\b/g, off.tiers[0]],
-      [/\b(2\.\s*Liga|Tier\s*2|2nd\s*Tier|Championship\s*Tier|FNL)\b/g, off.tiers[1]],
-      [/\b(3\.\s*Liga|Tier\s*3|3rd\s*Tier|ČFL\/MSFL)\b/g, off.tiers[2]],
-      [/\b(4\.\s*Liga|Tier\s*4|4th\s*Tier|Regional\s*Div(?:ision)?(?:\s*4)?|Divize)\b/g, off.tiers[3]],
-      [/\b(Domácí pohár|Domestic Cup|National Cup|Domáci pohár|Nationaler Pokal|Coupe Nationale|Copa Nacional|Taça Nacional)\b/gi, off.cup],
-      [/\b(Ligový pohár|League Cup)\b/gi, off.leagueCup],
-      [/(?<!UEFA\s)\b(Super Cup|Superpohár)\b(?!\s*UEFA)/gi, off.superCup]
-    ];
-
-    const walker = document.createTreeWalker(app, NodeFilter.SHOW_TEXT, null);
-    let node;
-    while ((node = walker.nextNode())) {
-      const parent = node.parentElement;
-      if (!parent) continue;
-      const parentTag = parent.tagName;
-      if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'OPTION') continue;
-      // V Síni slávy (#season) nepřepisujeme názvy trofejí na pohár jedné země
-      if (parent.closest('#season')) continue;
-
-      let val = node.nodeValue;
-      let changed = false;
-
-      if (isNationsLeague && /Nations League|Liga národů|Liga národov/i.test(val)) {
-        for (let i = 0; i < NON_UEFA_TEAMS.length; i++) {
-          const nonEu = NON_UEFA_TEAMS[i];
-          const re = new RegExp(`\\b${nonEu}\\b`, 'g');
-          if (re.test(val)) {
-            val = val.replace(re, UEFA_REPLACEMENTS[i % UEFA_REPLACEMENTS.length]);
-            changed = true;
+      const compOverlay = document.getElementById('comp_overlay');
+      if (compOverlay && compOverlay.style.display !== 'none') {
+        compOverlay.querySelectorAll('.comp_tier_btn').forEach((btn, i) => {
+          if (modalOff.tiers[i] && btn.textContent.trim() !== modalOff.tiers[i]) {
+            btn.textContent = modalOff.tiers[i];
           }
-        }
+        });
       }
 
-      if (lang !== 'en') {
-        for (const [enName, map] of Object.entries(NAT_NAMES)) {
-          const translated = map[lang];
-          if (translated && translated !== enName && val.includes(enName)) {
-            const re = new RegExp(`\\b${enName}\\b`, 'g');
+      patchHallOfFame();
+
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      // Během aktivního zápasu (#match) neměníme DOM, aby nikdy nezamrzlo tlačítko POKRAČOVAT
+      const matchSec = document.getElementById('match');
+      if (matchSec && !matchSec.classList.contains('hidden')) return;
+
+      const isNationsLeague = /Nations League|Liga národů|Liga národov|Лига наций|Ліга націй/i.test(app.innerText);
+
+      const replacements = [
+        [/\b(1\.\s*Liga|Tier\s*1|1st\s*Tier|Premier\s*Tier)\b/g, off.tiers[0]],
+        [/\b(2\.\s*Liga|Tier\s*2|2nd\s*Tier|Championship\s*Tier|FNL)\b/g, off.tiers[1]],
+        [/\b(3\.\s*Liga|Tier\s*3|3rd\s*Tier|ČFL\/MSFL)\b/g, off.tiers[2]],
+        [/\b(4\.\s*Liga|Tier\s*4|4th\s*Tier|Regional\s*Div(?:ision)?(?:\s*4)?|Divize)\b/g, off.tiers[3]],
+        [/\b(Domácí pohár|Domestic Cup|National Cup|Domáci pohár|Nationaler Pokal|Coupe Nationale|Copa Nacional|Taça Nacional)\b/gi, off.cup],
+        [/\b(Ligový pohár|League Cup)\b/gi, off.leagueCup],
+        [/(?<!UEFA\s)\b(Super Cup|Superpohár)\b(?!\s*UEFA)/gi, off.superCup]
+      ];
+
+      const walker = document.createTreeWalker(app, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent) continue;
+        const parentTag = parent.tagName;
+        if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'OPTION') continue;
+        if (parent.closest('#season')) continue;
+
+        let val = node.nodeValue;
+        let changed = false;
+
+        if (isNationsLeague && /Nations League|Liga národů|Liga národov/i.test(val)) {
+          for (let i = 0; i < NON_UEFA_TEAMS.length; i++) {
+            const nonEu = NON_UEFA_TEAMS[i];
+            const re = new RegExp(`\\b${nonEu}\\b`, 'g');
             if (re.test(val)) {
-              val = val.replace(re, translated);
+              val = val.replace(re, UEFA_REPLACEMENTS[i % UEFA_REPLACEMENTS.length]);
               changed = true;
             }
           }
         }
-      }
 
-      for (const [regex, target] of replacements) {
-        if (regex.test(val) && !val.includes(target)) {
-          val = val.replace(regex, target);
-          changed = true;
+        if (lang !== 'en') {
+          for (const [enName, map] of Object.entries(NAT_NAMES)) {
+            const translated = map[lang];
+            if (translated && translated !== enName && val.includes(enName)) {
+              const re = new RegExp(`\\b${enName}\\b`, 'g');
+              if (re.test(val)) {
+                val = val.replace(re, translated);
+                changed = true;
+              }
+            }
+          }
         }
-      }
 
-      if (changed) node.nodeValue = val;
+        for (const [regex, target] of replacements) {
+          if (regex.test(val) && !val.includes(target)) {
+            val = val.replace(regex, target);
+            changed = true;
+          }
+        }
+
+        if (changed) node.nodeValue = val;
+      }
+    } finally {
+      running = false;
     }
   }
 
-  const obs = new MutationObserver(applyOfficialNamesToDOM);
-  if (document.body) {
-    obs.observe(document.body, { childList: true, subtree: true });
-  }
-  applyOfficialNamesToDOM();
+  // Sledujeme jen přepínání obrazovek (atribut class), nikoliv každý tik komentáře
+  ['hub', 'season', 'table', 'modal', 'slots'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      new MutationObserver(scheduleUpdate).observe(el, { attributes: true, attributeFilter: ['class'] });
+    }
+  });
+  new MutationObserver(scheduleUpdate).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+  // Navíc okamžitě reagujeme na kliknutí myší/prstem (např. otevření Kariéry nebo kliknutí na trofej)
+  document.addEventListener('click', () => {
+    setTimeout(applyOfficialNamesSafe, 40);
+  }, true);
+
+  setTimeout(applyOfficialNamesSafe, 150);
 })();
