@@ -92,8 +92,8 @@ let P,L,G,M,tm,raf,OFFS=[];
 const cname=()=>pick(B)+' '+pick(A),team=c=>({n:c.n,str:c.str,P:0,W:0,D:0,L:0,GF:0,GA:0,Pts:0});
 const ovr=()=>Math.round(Object.values(P.st).reduce((a,b)=>a+b,0)/Object.keys(P.st).length);
 const wage=()=>Math.round((P.cw||100)*(P.cap?1.15:1)*(1+.2*Math.min(2,(P.own&&P.own.ag)||0)));
-const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$('#'+id).classList.remove('hidden');scrollTo(0,0)};
-const save=()=>{if(AS<0||!P)return;try{const s=slots();s[AS]={P,L,ts:Date.now()};localStorage.setItem('pr_slots',JSON.stringify(s))}catch(e){}};
+const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$('#'+id).classList.remove('hidden');$('#app').scrollTop=0;scrollTo(0,0)};
+const save=()=>{if(AS<0||!P)return;const s=slots();s[AS]={P,L,ts:Date.now()};putSlots(s)};
 function pois(l){l=Math.max(.3,l);const e=Math.exp(-l);let k=0,p=1;do{k++;p*=R()}while(p>e);return k-1}
 function sched(n=10){let a=[...Array(n).keys()],rs=[];for(let r=0;r<n-1;r++){const p=[];for(let i=0;i<n/2;i++)p.push([a[i],a[n-1-i]]);rs.push(p);a=[a[0],a[n-1],...a.slice(1,n-1)]}return rs.concat(rs.map(r=>r.map(([x,y])=>[y,x])))}
 function mkLeague(py){const T=P.club.tier,t=[team(P.club),...py[T-1].filter(c=>c.n!=P.club.n).map(c=>team(c))];return{t,py,sched:sched(t.length),round:0,cs:0,ca:[0,1,2,3,4,5,6,7],ip:[0,0],ws:0,mw:0,es:P.eu?0:10,eu:P.eu||0,sd:0,ep:0,v7:1,iv:P.nt?mkEv():[],lcs:LCN.includes(P.club.c)?0:3,lca:[0,2,3,5,7,8,9,11]}}
@@ -111,7 +111,7 @@ const SFX={whistle(){tone(2300,.2,'sine',.12);tone(2300,.45,'sine',.12,.25)},kic
 function sfx(n){if(!mute&&ac())try{SFX[n]()}catch(e){}}
 $('#mu').onclick=()=>{mute=!mute;$('#mu').textContent=mute?'🔇':'🔊'};
 function fx(k){const a=$('#app');if(!k)return;a.classList.remove('shake','fl','flr');void a.offsetWidth;if(k=='goal'||k=='save')a.classList.add('shake');a.classList.add(k=='bad'?'flr':'fl')}
-addEventListener('keydown',e=>{const k=e.key;if(!['ArrowLeft','ArrowUp','ArrowRight',' ','Enter'].includes(k)||!$('#modal').classList.contains('hidden')||!$('#lm').classList.contains('hidden')||!$('#tm').classList.contains('hidden')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+const ovOpen=()=>['modal','lm','tm','comp_overlay','cuptb_overlay'].some(id=>{const o=document.getElementById(id);return!!o&&o.style.display!=='none'&&!o.classList.contains('hidden')}); addEventListener('keydown',e=>{const k=e.key;if(!['ArrowLeft','ArrowUp','ArrowRight',' ','Enter'].includes(k)||ovOpen()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
 if(M&&!M.done){e.preventDefault();act(k=='ArrowLeft'?0:k=='ArrowRight'?2:1)}
 else if(k==' '||k=='Enter'){const b=document.querySelector('section:not(.hidden) .main:not(:disabled)');if(b){e.preventDefault();document.activeElement&&document.activeElement.blur();b.click()}}});
 /* ---------- career systems: cup, national team, trophies, saves ---------- */
@@ -224,7 +224,7 @@ function sign(i){P.sp.push(P.so.splice(i,1)[0]);save();sponScr()}
 function buy(k){const c=UP[k][P.up[k]];if(c==null||P.money<c)return;P.money-=c;P.up[k]++;save();sponScr()}
 /* ---------- i18n: 10 languages (en base, de fr es pt cs uk pl sk bg) ---------- */
 let LANG='en',RX=null;
-const LG=[['en','🇬🇧','English'],['de','🇩🇪','Deutsch'],['fr','🇫🇷','Français'],['es','🇪🇸','Español'],['pt','🇵🇹','Português'],['cs','🇨🇿','Čeština'],['uk','🇺🇦','Українська'],['pl','🇵🇱','Polski'],['sk','🇸🇰','Slovenčina'],['bg','🇧🇬','Български']],LI={de:0,fr:1,es:2,pt:3,cs:4,uk:5,pl:6,sk:7,bg:8},D={},REC=new WeakMap();
+const LG=[['en','🇬🇧','English'],['de','🇩🇪','Deutsch'],['fr','🇫🇷','Français'],['es','🇪🇸','Español'],['pt','🇵🇹','Português'],['cs','🇨🇿','Čeština'],['uk','🇺🇦','Українська'],['pl','🇵🇱','Polski'],['sk','🇸🇰','Slovenčina'],['bg','🇧🇬','Български'],['it','🇮🇹','Italiano'],['vi','🇻🇳','Tiếng Việt'],['sv','🇸🇪','Svenska'],['no','🇳🇴','Norsk']],LI={de:0,fr:1,es:2,pt:3,cs:4,uk:5,pl:6,sk:7,bg:8,it:9,vi:10,sv:11,no:12},D={},REC=new WeakMap();
 /* English key|de|fr|es|pt|cs|uk|pl|sk|bg  (fragments are matched longest-first inside any UI text) */
 `NEW CAREER|NEUE KARRIERE|NOUVELLE CARRIÈRE|NUEVA CARRERA|NOVA CARREIRA|NOVÁ KARIÉRA|НОВА КАР'ЄРА|NOWA KARIERA|NOVÁ KARIÉRA|НОВА КАРИЕРА
 Player name|Spielername|Nom du joueur|Nombre del jugador|Nome do jogador|Jméno hráče|Ім'я гравця|Nazwa gracza|Meno hráča|Име на играча
@@ -817,8 +817,8 @@ function careerScr(){show('table');const av=P.rn?(P.rs/P.rn).toFixed(2):'-',gk=P
 $('#table').innerHTML=`<div class='card'><h2>CAREER STATS</h2>${rw('Appearances',P.ap)}${rw('Goals',P.g)}${rw('Assists',P.a)}${gk?rw('Clean sheets',P.cs):''}${rw('Average rating',av)}${rw('Fame',P.fame)}</div><div class='card'><h2>TROPHY CABINET</h2><div class='trg'>${TR.map(d=>{const n=cnt(d[0]);return `<div onclick='trophy("${d[0]}")' style='text-align:center;cursor:pointer;opacity:${n?1:.35}'><div style='font-size:28px'>${d[1]}</div><b>${n}</b><br><small>${trn(d)}</small></div>`}).join('')}</div><p><small>Tap a trophy for its history</small></p></div><div class='card'><h2>TIMELINE</h2>${P.hist.map(h=>`<div>S${h.s}: ${h.c} (${TN[h.t]}) · #${h.p}</div>`).join('')}<div>S${P.season}: ${P.club.n} (${TN[P.club.tier]}) · current</div></div><div class='card'><h2>RECENT MATCHES</h2>${P.mh.length?P.mh.map(m=>`<div>${m}</div>`).join(''):'No matches yet.'}</div><button class='s' onclick='hub()'>← BACK</button>`}
 /* ---------- v9: 5 career save slots ---------- */
 let AS=-1,NS=0,DEL=-1;
-function slots(){try{const a=JSON.parse(localStorage.getItem('pr_slots'));if(Array.isArray(a))return Array.from({length:5},(_,i)=>a[i]||null)}catch(e){}return[null,null,null,null,null]}
-function putSlots(s){try{localStorage.setItem('pr_slots',JSON.stringify(s))}catch(e){}}
+let SLOTS_BAD=false,QF=0,BAKD=false; function slots(){const raw=localStorage.getItem('pr_slots');if(raw==null)return[null,null,null,null,null];try{const a=JSON.parse(raw);if(Array.isArray(a))return Array.from({length:5},(_,i)=>a[i]||null)}catch(e){}if(!SLOTS_BAD){SLOTS_BAD=true;try{localStorage.setItem('pr_slots_corrupt',raw)}catch(e){}}return[null,null,null,null,null]}
+function putSlots(s){try{const old=localStorage.getItem('pr_slots');if(!BAKD&&old&&!SLOTS_BAD){try{localStorage.setItem('pr_slots_bak',old)}catch(e){}BAKD=true}localStorage.setItem('pr_slots',JSON.stringify(s));SLOTS_BAD=false;return true}catch(e){if(!QF++)alert('Save failed: storage full?');return false}}
 function migSlots(){try{if(localStorage.getItem('pr_slots')==null){const o=JSON.parse(localStorage.getItem('pr1')),s=[null,null,null,null,null];if(o&&o.P)s[0]={P:o.P,L:o.L,ts:Date.now()};putSlots(s)}}catch(e){}}
 const esc=t=>String(t).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
 function slotsScr(){show('slots');const s=slots();$('#slots').innerHTML=`<div class='card'><h2>CAREER SLOTS</h2></div>`+s.map((x,i)=>{if(!x)return `<div class='card'><h2>Save Slot ${i+1}</h2><p>+ Empty Slot</p><button class='s' onclick='newSlot(${i})'>Start New Career in this Slot</button></div>`;const p=x.P,o=Math.round(Object.values(p.st).reduce((a,b)=>a+b,0)/Object.values(p.st).length),c=(CT[p.club.c]||CT[0])[0];return `<div class='card'><h2>Save Slot ${i+1}${i==AS?' \u2605':''}</h2><div class='row'><b>${esc(p.name)}</b><b class='px' style='background:#ffd23f;color:#222;padding:2px 6px;border-radius:4px;font-size:9px'>${p.pos}</b></div><p style='margin:4px 0'>OVR <b>${o}</b> \u00b7 Age ${p.age} \u00b7 Season ${p.season}<br>${c} ${esc(p.club.n)}<br><small>Saved: ${new Date(x.ts).toLocaleString()}</small></p><div class='ctl'><button onclick='loadSlot(${i})'>Load Career</button><button class='s' onclick='delSlot(${i})'>${DEL==i?'Confirm Delete?':'Delete Save'}</button></div></div>`}).join('')}
@@ -826,7 +826,7 @@ function loadSlot(i){const x=slots()[i];if(!x)return;P=x.P;L=x.L;AS=i;DEL=-1;try
 function newSlot(i){NS=i;DEL=-1;show('create')}
 function delSlot(i){if(DEL!=i){DEL=i;return slotsScr()}const s=slots();s[i]=null;putSlots(s);if(AS==i){AS=-1;P=null}DEL=-1;slotsScr()}
 function resetSave(){if(!confirm('Delete your saved career? This cannot be undone.'))return;if(AS>=0){const s=slots();s[AS]=null;putSlots(s);AS=-1;P=null}$('#modal').classList.add('hidden');slotsScr()}
-function impSave(){const s=prompt('Paste save data:');if(!s)return;try{const o=JSON.parse(s);if(!o.P||!o.L)throw 0;const sl=slots();let i=sl.findIndex(x=>!x);if(i<0)i=AS>=0?AS:0;P=o.P;L=o.L;mig();AS=i;save();$('#modal').classList.add('hidden');hub()}catch(e){alert('Invalid save data.')}}
+function impSave(){const s=prompt('Paste save data:');if(!s)return;const bP=P,bL=L,bA=AS;try{const o=JSON.parse(s);if(!o.P||!o.L)throw 0;P=o.P;L=o.L;mig();const sl=slots();let i=sl.findIndex(x=>!x);if(i<0)i=bA>=0?bA:0;sl[i]={P,L,ts:Date.now()};if(!putSlots(sl))throw 0;AS=i;try{localStorage.setItem('pr_active',i)}catch(e){}}catch(e){P=bP;L=bL;AS=bA;alert('Invalid save data.');return}$('#modal').classList.add('hidden');hub()}
 /* ---------- v10: boosters + position offers ---------- */
 const CS=[['vit','Isotonic Energy Pack',.05,40,20,0],['spa','Cryotherapy & Spa Session',.10,90,45,10],['gala','Private Weekend Getaway',.15,140,15,30]];
 const PG={GK:[['gg','Custom Grip Gloves','s','Handling'],['rp','Reflex Training Light Pods','s','Reflexes'],['pa','Penalty Analyst Tablet','k'],['nk','Neck & Core Mobility Kit','x']],
