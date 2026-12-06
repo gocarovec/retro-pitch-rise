@@ -271,7 +271,7 @@
 
   function getPlayerState() {
     try {
-      if (typeof P !== 'undefined' && P && P.c) return P;
+      if (window.PR && PR.P && PR.P.club) return { co: CT_CODE[PR.P.club.c], ti: PR.P.club.tier, s: PR.P.season, c: PR.P.club.n, tb: ((PR.L && PR.L.t) || []).map(t => ({ n: t.n, p: t.P, gf: t.GF, ga: t.GA, pts: t.Pts })) };
     } catch (e) {}
     return null;
   }
@@ -326,7 +326,7 @@
     return rows.sort((a, b) => b.pts - a.pts || b.gd - a.gd);
   }
 
-const COUNTRY_INFO = {
+const CT_CODE = ['en','es','it','de','fr','nl','pt','be','tr','cz','sc','at','ch','gr','dk']; const COUNTRY_INFO = {
     en: { name: 'England', iso: 'gb-eng' },
     es: { name: 'Spain', iso: 'es' },
     it: { name: 'Italy', iso: 'it' },
@@ -350,7 +350,7 @@ const COUNTRY_INFO = {
     let tiers = ['1. Liga', '2. Liga', '3. Liga', '4. Liga'];
     try {
       if (typeof CT !== 'undefined' && Array.isArray(CT)) {
-        const found = CT.find(c => c[0] === code);
+        const found = CT[CT_CODE.indexOf(code)];
         if (found && Array.isArray(found[3])) tiers = found[3];
       }
     } catch (e) {}
@@ -563,13 +563,12 @@ const COUNTRY_INFO = {
   // Sledujeme vykreslení hlavního menu (#hub) a otevření Nastavení (#modal)
   const hubEl = document.getElementById('hub');
   if (hubEl) {
-    new MutationObserver(patchButtons).observe(hubEl, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('pr:screen', () => requestAnimationFrame(patchButtons));
   }
   const modalEl = document.getElementById('modal');
   if (modalEl) {
-    new MutationObserver(patchButtons).observe(modalEl, { attributes: true, attributeFilter: ['class'] });
   }
-  new MutationObserver(patchButtons).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  document.addEventListener('pr:lang', patchButtons);
 
   patchButtons();
 })();
