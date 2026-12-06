@@ -710,7 +710,8 @@
         }
       }
       const t = TXT[getLang()];
-      careerBox.innerHTML = `<h3 style="margin:0 0 8px;font-size:13px;color:#ffd23f;">⚡ ${t.skillsTitle}</h3>` + savedSkillsHtml;
+      const html = `<h3 style="margin:0 0 8px;font-size:13px;color:#ffd23f;">⚡ ${t.skillsTitle}</h3>` + savedSkillsHtml;
+      if (careerBox.dataset.h !== html) { careerBox.dataset.h = html; careerBox.innerHTML = html; }
     }
   }
 
