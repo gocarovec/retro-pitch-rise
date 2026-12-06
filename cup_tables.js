@@ -361,7 +361,7 @@
     return x - Math.floor(x);
   }
 
-  function getActiveSave() {
+  function getActiveSave() {     if (window.PR && PR.P) { const P = PR.P; return { raw: P, club: P.club.n, nation: P.nat.replace(/^\S+\s+/, ''), season: P.season, leagueMp: (PR.L && PR.L.t[0]) ? (PR.L.t[0].P || 0) : 0 }; }
     let save = null;
     try {
       for (let i = 0; i < localStorage.length; i++) {
@@ -680,7 +680,7 @@
   // Přesune kartu s 5 ukazateli dovedností z hlavní obrazovky (#hub) do záložky KARIÉRA (#season)
   function syncSkillsToCareer() {
     const hub = document.getElementById('hub');
-    const seasonSec = document.getElementById('season');
+    const seasonSec = document.getElementById('table');
     if (!hub) return;
 
     let savedSkillsHtml = '';
@@ -755,19 +755,8 @@
     };
   }
 
-  const appEl = document.getElementById('app');
-  if (appEl) {
-    new MutationObserver(updateHubUI).observe(appEl, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['class']
-    });
-  }
-  new MutationObserver(updateHubUI).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['lang']
-  });
+  document.addEventListener('pr:screen', () => requestAnimationFrame(updateHubUI));
+  document.addEventListener('pr:lang', () => requestAnimationFrame(updateHubUI));
 
   watchMatchResults();
   updateHubUI();
