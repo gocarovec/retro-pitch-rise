@@ -231,7 +231,22 @@
     { code: 'ch', pts: 32.975,  spots: '1 UCL · 1 UEL · 2 UECL' },
     { code: 'at', pts: 32.600,  spots: '1 UCL · 1 UEL · 2 UECL' },
     { code: 'dk', pts: 31.450,  spots: '1 UCL · 1 UEL · 2 UECL' },
-    { code: 'gr', pts: 30.125,  spots: '1 UCL · 1 UEL · 2 UECL' }
+    { code: 'gr', pts: 30.125,  spots: '1 UCL · 1 UEL · 2 UECL' },
+    { code: 'pl', pts: 34.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'no', pts: 32.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'sv', pts: 33.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'hr', pts: 32.5,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'rs', pts: 27.5,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'ua', pts: 30.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'ro', pts: 28.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'hu', pts: 22.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'sk', pts: 20.5,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'si', pts: 19.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'bg', pts: 18.5,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'cy', pts: 18.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'il', pts: 17.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'az', pts: 13.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
+    { code: 'kz', pts: 12.0,  spots: '1 UCL · 1 UEL · 2 UECL' }  // ODHAD
   ];
 
   // Reálné kluby pro rychlou simulaci ostatních zemí (pokud nejsou v aktuální hráčově tabulce)
@@ -326,7 +341,7 @@
     return rows.sort((a, b) => b.pts - a.pts || b.gd - a.gd);
   }
 
-const CT_CODE = ['en','es','it','de','fr','nl','pt','be','tr','cz','sc','at','ch','gr','dk']; const COUNTRY_INFO = {
+const CT_CODE = ['en','es','it','de','fr','nl','pt','be','tr','cz','sc','at','ch','gr','dk','pl','no','sv','hr','rs','ua','ro','hu','sk','si','bg','cy','il','az','kz']; const COUNTRY_INFO = {
     en: { name: 'England', iso: 'gb-eng' },
     es: { name: 'Spain', iso: 'es' },
     it: { name: 'Italy', iso: 'it' },
@@ -341,7 +356,22 @@ const CT_CODE = ['en','es','it','de','fr','nl','pt','be','tr','cz','sc','at','ch
     at: { name: 'Austria', iso: 'at' },
     ch: { name: 'Switzerland', iso: 'ch' },
     gr: { name: 'Greece', iso: 'gr' },
-    dk: { name: 'Denmark', iso: 'dk' }
+    dk: { name: 'Denmark', iso: 'dk' },
+    pl: { name: 'Poland', iso: 'pl' },
+    no: { name: 'Norway', iso: 'no' },
+    sv: { name: 'Sweden', iso: 'se' },
+    hr: { name: 'Croatia', iso: 'hr' },
+    rs: { name: 'Serbia', iso: 'rs' },
+    ua: { name: 'Ukraine', iso: 'ua' },
+    ro: { name: 'Romania', iso: 'ro' },
+    hu: { name: 'Hungary', iso: 'hu' },
+    sk: { name: 'Slovakia', iso: 'sk' },
+    si: { name: 'Slovenia', iso: 'si' },
+    bg: { name: 'Bulgaria', iso: 'bg' },
+    cy: { name: 'Cyprus', iso: 'cy' },
+    il: { name: 'Israel', iso: 'il' },
+    az: { name: 'Azerbaijan', iso: 'az' },
+    kz: { name: 'Kazakhstan', iso: 'kz' }
   };
 
   function getCountryMeta(code) {
