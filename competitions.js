@@ -291,7 +291,79 @@
     return null;
   }
 
+    // Kluby pro danou zemi a ligu: nejdřív RC (index.html), pak záloha
+  function getClubPool(countryCode, tier) {
+    const idx = CT_CODE.indexOf(countryCode);
+    let list = [];
+    try {
+      if (typeof RC !== 'undefined' && idx >= 0) {
+        list = (RC[idx + '-' + tier] || '').split(',').map(s => s.trim()).filter(Boolean);
+      }
+    } catch (e) {}
+    if (list.length >= 2) return list;
+    if (tier === 1 && CLUBS_DB[countryCode]) return CLUBS_DB[countryCode];
+    const ct = (typeof CT !== 'undefined' && idx >= 0) ? CT[idx] : null;
+    const tierName = (ct && ct[3] && ct[3][tier - 1]) || ('Tier ' + tier);
+    return Array.from({ length: 16 }, (_, i) => tierName + ' ' + (i + 1));
+  }
+
+  // Síla podle prestiže: pořadí v RC je od nejsilnějšího; křivka + forma + občasné překvapení
+  function clubStrength(idx, n, seed) {
+    const prestige = Math.pow(1 - idx / (n + 2), 1.6);
+    let s = 0.25 + 0.62 * prestige;
+    s += (seededRand(seed + idx * 7) - 0.5) * 0.12;
+    const r = seededRand(seed + idx * 13 + 3);
+    if (r < 0.08) s += 0.12;          // slabší tým občas překvapí
+    else if (r > 0.95 && idx < 4) s -= 0.1; // silný tým občas zaspí
+    return Math.min(0.92, Math.max(0.2, s));
+  }
+
   function buildSimulatedTable(countryCode, tier) {
+    const p = getPlayerState();
+    // Hráč ve stejné zemi a lize: skutečná tabulka
+    if (p && p.co === countryCode && Number(p.ti) === Number(tier) && Array.isArray(p.tb) && p.tb.length) {
+      return p.tb.map(row => ({
+        name: row.n || row.name || 'Club',
+        mp: row.p ?? row.mp ?? 0,
+        gd: (row.gf ?? 0) - (row.ga ?? 0),
+        pts: row.pts ?? 0,
+        isUser: row.n === p.c
+      })).sort((a, b) => b.pts - a.pts || b.gd - a.gd);
+    }
+
+    const pool = getClubPool(countryCode, tier);
+    const n = pool.length;
+    const season = p ? (p.s || 1) : 1;
+    let mp = p && Array.isArray(p.tb) && p.tb[0] ? (p.tb[0].p || 0) : 14;
+    if (mp > (n - 1) * 2) mp = (n - 1) * 2;
+
+    const seed = countryCode.charCodeAt(0) * 31 + countryCode.charCodeAt(1) * 17 + tier * 101 + season * 13;
+    const str = pool.map((_, i) => clubStrength(i, n, seed));
+
+    const rows = pool.map((name, i) => {
+      let pts = 0;
+      let gd = 0;
+      for (let m = 1; m <= mp; m++) {
+        let j = Math.floor(seededRand(seed + i * 31 + m * 17) * n);
+        if (j === i) j = (j + 1) % n;
+        const pWin = Math.min(0.85, Math.max(0.12, 0.5 + (str[i] - str[j]) * 1.3));
+        const r = seededRand(seed + i * 97 + m * 19);
+        if (r < pWin) {
+          pts += 3;
+          gd += 1 + Math.floor(seededRand(seed + m + i) * 2);
+        } else if (r < pWin + 0.22) {
+          pts += 1;
+        } else {
+          gd -= 1 + Math.floor(seededRand(seed + m * 3 + i) * 2);
+        }
+      }
+      return { name, mp, gd, pts, isUser: false };
+    });
+
+    return rows.sort((a, b) => b.pts - a.pts || b.gd - a.gd);
+  }
+
+  function buildSimulatedTableOld(countryCode, tier) {
     const p = getPlayerState();
     // Pokud hráč hraje přesně tuto zemi a tuto úroveň, zobrazíme jeho skutečnou tabulku!
     if (p && p.co === countryCode && Number(p.ti) === Number(tier) && Array.isArray(p.tb) && p.tb.length) {
