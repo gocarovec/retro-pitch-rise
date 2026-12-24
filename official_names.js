@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const CT_CODE = ['en','es','it','de','fr','nl','pt','be','tr','cz','sc','at','ch','gr','dk'];
+  const CT_CODE = ['en','es','it','de','fr','nl','pt','be','tr','cz','sc','at','ch','gr','dk','pl','no','sv','hr','rs','ua','ro','hu','sk','si','bg','cy','il','az','kz'];
 
   const OFF = {
     cz: { tiers: ['Chance Liga','Chance Národní Liga','ČFL / MSFL','4. Česká fotbalová liga (Divize)'], cup: 'MOL Cup', leagueCup: 'Ligový pohár', superCup: 'Československý Superpohár' },
@@ -19,7 +19,22 @@
     at: { tiers: ['ADMIRAL Bundesliga','ADMIRAL 2. Liga','Regionalliga','Landesliga'], cup: 'UNIQA ÖFB Cup', leagueCup: 'League Cup', superCup: 'ÖFB-Supercup' },
     ch: { tiers: ['Credit Suisse Super League','dieci Challenge League','Hoval Promotion League','1. Liga Classic'], cup: 'Schweizer Cup', leagueCup: 'League Cup', superCup: 'Swiss Super Cup' },
     gr: { tiers: ['Stoiximan Super League','Super League 2','Gamma Ethniki','EPS Regional League'], cup: 'Greek Football Cup', leagueCup: 'League Cup', superCup: 'Greek Super Cup' },
-    dk: { tiers: ['3F Superliga','NordicBet Liga','2. Division','3. Division'], cup: 'Oddset Pokalen', leagueCup: 'League Cup', superCup: 'Danish Super Cup' }
+    dk: { tiers: ['3F Superliga','NordicBet Liga','2. Division','3. Division'], cup: 'Oddset Pokalen', leagueCup: 'League Cup', superCup: 'Danish Super Cup' },
+    pl: { tiers: ['PKO BP Ekstraklasa','Pierwsza liga','Druga liga','Trzecia liga'], cup: 'Fortuna Puchar Polski', leagueCup: 'Puchar Ligi', superCup: 'Superpuchar Polski' },
+    no: { tiers: ['Eliteserien','OBOS-ligaen','2. divisjon','3. divisjon'], cup: 'NM Cupen', leagueCup: 'Ligacupen', superCup: 'Supercupen' },
+    sv: { tiers: ['Allsvenskan','Superettan','Ettan','Division 2'], cup: 'Svenska Cupen', leagueCup: 'Ligacupen', superCup: 'Svenska Supercupen' },
+    hr: { tiers: ['SuperSport HNL','2. HNL','3. HNL','Regionalna liga'], cup: 'Hrvatski nogometni kup', leagueCup: 'Liga kup', superCup: 'Hrvatski superkup' },
+    rs: { tiers: ['Mozzart Bet SuperLiga','Prva liga','Srpska liga','Zone League'], cup: 'Kup Srbije', leagueCup: 'Liga kup', superCup: 'Superkup Srbije' },
+    ua: { tiers: ['Ukrainian Premier League','Persha Liga','Druha Liga','Amateur'], cup: 'Kubok Ukrainy', leagueCup: 'Kubok ligi', superCup: 'Superkubok Ukrainy' },
+    ro: { tiers: ['SuperLiga','Liga 2','Liga 3','Liga 4'], cup: 'Cupa României', leagueCup: 'Cupa Ligii', superCup: 'Supercupa României' },
+    hu: { tiers: ['OTP Bank Liga','NB II','NB III','Megyei I'], cup: 'MOL Magyar Kupa', leagueCup: 'Ligakupa', superCup: 'Szuperkupa' },
+    sk: { tiers: ['Niké liga','2. liga','3. liga','4. liga'], cup: 'Slovnaft Cup', leagueCup: 'Ligový pohár', superCup: 'Superpohár' },
+    si: { tiers: ['PrvaLiga','2. SNL','3. SNL','Regionalna liga'], cup: 'Pokal Pivovarna Union', leagueCup: 'Ligaški pokal', superCup: 'Superpokal' },
+    bg: { tiers: ['efbet Liga','Parva liga','Vtora liga','Regionalna grupa'], cup: 'Kupa na Bulgaria', leagueCup: 'Kupa na lygata', superCup: 'Superkupa na Bulgaria' },
+    cy: { tiers: ['Cyprus League','Cypriot Second Division','Cypriot Third Division','Amateur'], cup: 'Cypriot Cup', leagueCup: 'League Cup', superCup: 'Cypriot Super Cup' },
+    il: { tiers: ['Israeli Premier League','Liga Leumit','Liga Alef','Liga Bet'], cup: 'Israel State Cup', leagueCup: 'Toto Cup', superCup: 'Israel Super Cup' },
+    az: { tiers: ['Premyer Liqa','Birinci Liqa','İkinci Liqa','Regional'], cup: 'Azərbaycan Kuboku', leagueCup: 'Liqa kuboku', superCup: 'Azərbaycan Superkuboku' },
+    kz: { tiers: ['Kazakhstan Premier League','First League','Second League','Regional'], cup: 'Kazakhstan Cup', leagueCup: 'League Cup', superCup: 'Kazakhstan Super Cup' }
   };
 
   const HALL = {
