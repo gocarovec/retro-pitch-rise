@@ -96,7 +96,7 @@ const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.add(
 const save=()=>{if(AS<0||!P)return;const s=slots();s[AS]={P,L,ts:Date.now()};putSlots(s)};
 function pois(l){l=Math.max(.3,l);const e=Math.exp(-l);let k=0,p=1;do{k++;p*=R()}while(p>e);return k-1}
 function sched(n=10){let a=[...Array(n).keys()],rs=[];for(let r=0;r<n-1;r++){const p=[];for(let i=0;i<n/2;i++)p.push([a[i],a[n-1-i]]);rs.push(p);a=[a[0],a[n-1],...a.slice(1,n-1)]}return rs.concat(rs.map(r=>r.map(([x,y])=>[y,x])))}
-function mkLeague(py){const T=P.club.tier,t=[team(P.club),...py[T-1].filter(c=>c.n!=P.club.n).map(c=>team(c))];return{t,py,sched:sched(t.length),round:0,cs:0,ca:[0,1,2,3,4,5,6,7],ip:[0,0],ws:0,mw:0,es:P.eu?0:10,eu:P.eu||0,sd:0,ep:0,v7:1,iv:P.nt?mkEv():[],lcs:LCN.includes(P.club.c)?0:3,lca:[0,2,3,5,7,8,9,11]}}
+function mkLeague(py){const T=P.club.tier,t=[team(P.club),...py[T-1].filter(c=>c.n!=P.club.n).map(c=>team(c))];return{t,py,sched:sched(t.length),round:0,cs:0,ca:[...Array(16).keys()],ip:[0,0],ws:0,mw:0,es:P.eu?0:10,eu:P.eu||0,sd:0,ep:0,v7:1,iv:P.nt?mkEv():[],lcs:LCN.includes(P.club.c)?0:3,lca:[0,2,3,5,7,8,9,11]}}
 const sorted=()=>[...L.t].sort((a,b)=>b.Pts-a.Pts||(b.GF-b.GA)-(a.GF-a.GA)||b.GF-a.GF);
 const opp=()=>{const p=L.sched[L.round].find(p=>p.includes(0));return L.t[p[0]==0?p[1]:p[0]]};
 function rec(i,gf,ga){const t=L.t[i];t.P++;t.GF+=gf;t.GA+=ga;if(gf>ga){t.W++;t.Pts+=3}else if(gf==ga){t.D++;t.Pts++}else t.L++}
@@ -116,17 +116,17 @@ if(M&&!M.done){e.preventDefault();act(k=='ArrowLeft'?0:k=='ArrowRight'?2:1)}
 else if(k==' '||k=='Enter'){const b=document.querySelector('section:not(.hidden) .main:not(:disabled)');if(b){e.preventDefault();document.activeElement&&document.activeElement.blur();b.click()}}});
 /* ---------- career systems: cup, national team, trophies, saves ---------- */
 let HAS=0,NF=null;
-const CUPR=[3,8,13],EUR=[2,7,16],CN=['Cup Quarter-Final','Cup Semi-Final','Cup Final'],NATS=['Brazil','Spain','France','Germany','Argentina','Italy','Portugal','Japan','USA','Belgium','Netherlands','Croatia'];
+const CUPR=[3,8,13],EUR=[2,7,16],CN=['Cup Round of 16','Cup Quarter-Final','Cup Semi-Final','Cup Final'],NATS=['Brazil','Spain','France','Germany','Argentina','Italy','Portugal','Japan','USA','Belgium','Netherlands','Croatia'];
 const NEWF=()=>({ap:0,cs:0,rs:0,rn:0,nt:0,mh:[],hist:[],ct:2,cw:0,role:'Key Starter',trust:60,yrs:0,cap:0,ncap:0,fame:0,sp:[],so:null,en:100,tw:0,mood:50,own:{},inj:0,injn:'',th:[],cc:{},up:{pt:0,ls:0},ev:[],tr:{lg:0,cup:0,wc:0,poty:0,bd:0,eu:0},mb:0,wk:0,xpb:0,kmb:0,pgc:{s:0,x:0,k:0},po:null});
 function migSt(){const k=POS[P.pos];if(!P.st||!k)return;if(k.length==Object.keys(P.st).length&&k.every(x=>P.st[x]!=null))return;
 const v=Object.values(P.st),a=Math.round(v.reduce((x,y)=>x+y,0)/v.length),rn={MID:{Shooting:'Long Shots'},DEF:{Pace:'Interceptions'}}[P.pos]||{},s={};
 k.forEach(x=>{const o=Object.keys(rn).find(y=>rn[y]==x);s[x]=P.st[x]!=null?P.st[x]:o&&P.st[o]!=null?P.st[o]:a});P.st=s}
-function mig(){migSt();const d=NEWF();for(const k in d)if(P[k]==null)P[k]=d[k];if(!P.cw)mig0();for(const k in d.tr)if(P.tr[k]==null)P.tr[k]=0;if(L.cs==null)Object.assign(L,{cs:0,ca:[0,1,2,3,4,5,6,7],ip:[0,0],ws:0});if(!L.py){P.club.c=CT.findIndex(c=>(P.nat||'').includes(c[1].slice(0,5)));if(P.club.c<0)P.club.c=0;L=mkLeague(mkPyr(P.club.c,P.club))}if(L.es==null)L.es=3;if(L.mw==null)L.mw=0;if(!L.iv)L.iv=P.nt?mkEv():[];if(!L.v7){L.v7=1;Object.assign(L,{es:10,ep:0,lcs:3,lca:[]})}}
+function mig(){migSt();const d=NEWF();for(const k in d)if(P[k]==null)P[k]=d[k];if(!P.cw)mig0();for(const k in d.tr)if(P.tr[k]==null)P.tr[k]=0;if(L.cs==null)Object.assign(L,{cs:0,ca:[0,1,2,3,4,5,6,7],ip:[0,0],ws:0});if(!L.py){P.club.c=CT.findIndex(c=>(P.nat||'').includes(c[1].slice(0,5)));if(P.club.c<0)P.club.c=0;L=mkLeague(mkPyr(P.club.c,P.club))}if(L.ca&&L.ca.length<16){if(L.cs==0)L.ca=[...Array(16).keys()];else L.cs=4}if(L.es==null)L.es=3;if(L.mw==null)L.mw=0;if(!L.iv)L.iv=P.nt?mkEv():[];if(!L.v7){L.v7=1;Object.assign(L,{es:10,ep:0,lcs:3,lca:[]})}}
 function news(t,b,f){NF=f||hub;show('season');$('#season').innerHTML=`<div class="card"><h2>${t}</h2><p>${b}</p></div><button class="main" onclick="NF()">CONTINUE</button>`}
 const wn=(a,b)=>R()<.5+(L.t[a].str-L.t[b].str)/120?a:b;
 function fix(){if(L.cf)return L.cf;if(L.intl)return L.intl;
 if(P.sup&&L.round==0&&!L.sd)return L.cf={ty:'sup',lb:'Super Cup',o:{n:rn(P.club.c,1),str:cl(P.club.str+ri(-2,6),50,95)}};
-while(L.cs<3&&L.round==rd([.15,.42,.7][L.cs])){const a=L.ca,s=L.cs;
+while(L.cs<4&&L.round==rd([.05,.2,.4,.62][L.cs])){const a=L.ca,s=L.cs;
 if(a.includes(0)){const q=a.filter(x=>x),o=pick(q),rest=q.filter(x=>x!=o);L.cw=[];for(let i=0;i<rest.length;i+=2)L.cw.push(wn(rest[i],rest[i+1]));return L.cf={ty:'cup',o:L.t[o],oi:o,lb:CN[s]}}
 L.ca=[];for(let i=0;i<a.length;i+=2)L.ca.push(wn(a[i],a[i+1]));L.cs++}
 while(L.lcs<3&&L.round==rd([.08,.3,.55][L.lcs])){const a=L.lca,s=L.lcs;if(a.includes(0)){const q=a.filter(x=>x),o=pick(q),rest=q.filter(x=>x!=o);L.lcw=[];for(let i=0;i<rest.length;i+=2)L.lcw.push(wn(rest[i],rest[i+1]));return L.cf={ty:'lcup',o:L.t[o],oi:o,lb:'League Cup '+['Quarter-Final','Semi-Final','Final'][s]}}L.lca=[];for(let i=0;i<a.length;i+=2)L.lca.push(wn(a[i],a[i+1]));L.lcs++}
@@ -145,10 +145,10 @@ const win=G.res?R()<.5+(G.T.str-G.o.str)/120:G.me>G.op||(tie&&R()<.5+(G.T.str-G.
 if(F.ty=='sup'){L.cf=null;L.sd=1;if(win){P.tr.sc=(P.tr.sc||0)+1;addT('sc',fd(),'sup')}news(win?'SUPER CUP WINNERS!':'Super Cup lost',sc);return 1}
 if(F.ty=='eur'&&L.es<6){L.cf=null;const pw=G.res?(win?3:0):G.me>G.op?3:G.me==G.op?1:0;L.ep=(L.ep||0)+pw;L.es++;if(L.es==6){if(L.ep>=[0,7,6,5][L.eu||1])news(EUN[L.eu||1]+': through!','League phase: '+L.ep+' pts. Round of 16 next. '+sc);else{L.es=10;news('Out of the '+EUN[L.eu||1],'League phase: '+L.ep+' pts, not enough. '+sc)}}else news('League Phase '+L.es+'/6',sc+' ('+L.ep+' pts)');return 1}
 if(F.ty=='eur'){L.cf=null;const f=L.es==9;if(win)L.es++;else L.es=10;if(win&&f){P.tr.eu++;addT(['','cl','el','ecl'][L.eu||1],fd(),'eur');news('🌟 '+EUN[L.eu||1].toUpperCase()+' WINNERS!','Champions of Europe! '+sc)}else news(win?EUN[L.eu||1]+': through!':'Out of the '+EUN[L.eu||1],sc);return 1}
-if(F.ty=='lcup'){const f=F.lb.endsWith('Final');L.lca=[...L.lcw,win?0:F.oi];L.lcs++;L.cf=null;if(win&&f){P.tr.lc=(P.tr.lc||0)+1;P.cupw=1;addT('lc',fd(),'lcup');news('LEAGUE CUP WINNERS!','You won the League Cup final! '+sc)}else news(win?'League Cup: through!':'Knocked out of the League Cup',sc);return 1}
+if(F.ty=='lcup'){const f=/ Final$/.test(F.lb);L.lca=[...L.lcw,win?0:F.oi];L.lcs++;L.cf=null;if(win&&f){P.tr.lc=(P.tr.lc||0)+1;P.cupw=1;addT('lc',fd(),'lcup');news('LEAGUE CUP WINNERS!','You won the League Cup final! '+sc)}else news(win?'League Cup: through!':'Knocked out of the League Cup',sc);return 1}
 if(F.ty=='int'&&F.ei!=null){intlPost(F,win,sc);return 1}
 if(F.ty=='eur'){L.cf=null;const f=L.es==2;if(win)L.es++;else L.es=3;if(win&&f){P.tr.eu++;news('🌟 '+EUN[L.eu||1].toUpperCase()+' WINNERS!','Champions of Europe! '+sc)}else news(win?EUN[L.eu||1]+': through!':'Out of the '+EUN[L.eu||1],sc);return 1}
-if(F.ty=='cup'){const f=F.lb.endsWith('Final');L.ca=[...L.cw,win?0:F.oi];L.cs++;L.cf=null;
+if(F.ty=='cup'){const f=/ Final$/.test(F.lb);L.ca=[...L.cw,win?0:F.oi];L.cs++;L.cf=null;
 if(win&&f){P.tr.cup++;P.cupw=1;addT('cup',fd(),'cup');news('🥇 CUP WINNERS!','You won the Cup Final! '+sc)}else news(win?'Cup: through!':'Knocked out of the Cup',sc+(win?' On to the next round.':''))}
 else{L.intl=null;
 if(F.k==0){L.ip[L.round==rd(.25)?0:1]=1;news('International Qualifier',sc+' Rating '+G.rt.toFixed(1))}
