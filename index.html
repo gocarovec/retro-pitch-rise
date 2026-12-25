@@ -747,7 +747,8 @@ upd();if(!PZ)tm=setInterval(step,80)}
 function end(){sfx('whistle');const w=G.me>G.op,l=G.me<G.op;let rt=G.rt+(w?.3:l?-.2:0)-Math.max(0,45-P.en)/30+((P.mood||50)-50)/80;if(G.op==0&&(P.pos=='GK'||P.pos=='DEF'))rt+=.4;
 rt=Math.round(cl(rt,3,10)*10)/10;G.rt=rt;const rm=G.rl=='Key Starter'?1:G.rl=='Impact Sub'?.75:.5;G.xp=Math.max(1,Math.round((1+Math.max(0,rt-5)*1.5+(w?1:0))*rm*(1+P.up.pt*.15+(P.xpb||0))));G.mo=Math.round(wage()*(.8+rt/10)*(G.res?.5:1));G.fm=Math.max(0,Math.round(((rt-5.5)*(1+(5-P.club.tier)*.6)+G.pg*2+G.pa)*rm*(1+P.up.ls*.25)));
 $('#res').innerHTML=`<div class="card"><h2>FULL TIME: ${w?'VICTORY 🎉':l?'DEFEAT':'DRAW'} ${G.me}-${G.op}</h2><div class="row"><span>Match rating</span><b style="color:var(--ac);font-size:24px">${rt.toFixed(1)}</b></div><p style="margin:8px 0 0">Goals ${G.pg} · Assists ${G.pa}<br>+${G.xp} XP · +£${G.mo.toLocaleString()} · Fame +${G.fm}${G.res?'<br><small>Reserve match: reduced rewards</small>':G.rl=='Impact Sub'?'<br><small>Substitute appearance</small>':''}</p></div><button class="main" onclick="commit()">CONTINUE</button>`}
-function commit(){P.xp+=G.xp;P.money+=G.mo;recover();if(!G.inj){P.rts.push(G.rt);P.g+=G.pg;P.a+=G.pa;P.fame+=G.fm;sponsorPay();trustUpd();injRoll()}weekly();if(G.F.ty==='eur'||G.F.ty==='cup'||G.F.ty==='lcup'){
+function commit(){P.xp+=G.xp;P.money+=G.mo;recover();if(!G.inj){P.rts.push(G.rt);P.g+=G.pg;P.a+=G.pa;P.fame+=G.fm;sponsorPay();trustUpd();injRoll()}weekly();
+if(G.F.ty==='eur'||G.F.ty==='cup'||G.F.ty==='lcup'){
   const comp=G.F.ty==='eur'?'ucl':G.F.ty==='lcup'?'lc':'cup';
   P.lastCup={comp,stage:(G.F.ty==='eur'&&G.F.lb&&/League Phase/.test(G.F.lb))?'group':'ko',gf:G.me,ga:G.op,opp:G.o.n,season:P.season};
 }if(post())return;
@@ -880,7 +881,7 @@ let SLOTS_BAD=false,QF=0,BAKD=false;let SLOTS_BAD_LOCK=false; function slots(){
   if(!SLOTS_BAD){SLOTS_BAD=true;try{localStorage.setItem('pr_slots_corrupt_'+Date.now(),raw)}catch(e){}}
   SLOTS_BAD_LOCK=true;
   return[null,null,null,null,null];
-}const raw=localStorage.getItem('pr_slots');if(raw==null)return[null,null,null,null,null];try{const a=JSON.parse(raw);if(Array.isArray(a))return Array.from({length:5},(_,i)=>a[i]||null)}catch(e){}if(!SLOTS_BAD){SLOTS_BAD=true;try{localStorage.setItem('pr_slots_corrupt',raw)}catch(e){}}return[null,null,null,null,null]}
+}
 function putSlots(s){
   if(SLOTS_BAD_LOCK){alert('Uložená data jsou poškozená. Nové zápisy jsou zablokované, aby se nepřepsala předchozí data.');return false}
   try{
