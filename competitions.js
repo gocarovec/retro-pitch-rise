@@ -215,39 +215,39 @@
     }
   };
 
-  // Základní 5letý koeficient UEFA + kvóty pohárů (LM / EL / KL) pro 15 zemí
+  // Základní 5letý koeficient UEFA + kvóty pohárů (LM / EL / KL) pro 28 zemí
   const BASE_UEFA = [
-    { code: 'en', pts: 104.303, spots: '4 UCL · 2 UEL · 1 UECL' },
-    { code: 'it', pts: 90.284,  spots: '4 UCL · 2 UEL · 1 UECL' },
-    { code: 'es', pts: 89.489,  spots: '4 UCL · 2 UEL · 1 UECL' },
-    { code: 'de', pts: 86.624,  spots: '4 UCL · 2 UEL · 1 UECL' },
-    { code: 'fr', pts: 66.831,  spots: '3 UCL · 2 UEL · 1 UECL' },
-    { code: 'nl', pts: 61.300,  spots: '2 UCL · 2 UEL · 1 UECL' },
-    { code: 'pt', pts: 56.316,  spots: '2 UCL · 1 UEL · 2 UECL' },
-    { code: 'be', pts: 48.800,  spots: '2 UCL · 1 UEL · 2 UECL' },
-    { code: 'tr', pts: 38.600,  spots: '2 UCL · 1 UEL · 2 UECL' },
-    { code: 'cz', pts: 36.050,  spots: '2 UCL · 1 UEL · 2 UECL' },
-    { code: 'sc', pts: 36.050,  spots: '1 UCL · 1 UEL · 2 UECL' },
-    { code: 'ch', pts: 32.975,  spots: '1 UCL · 1 UEL · 2 UECL' },
-    { code: 'at', pts: 32.600,  spots: '1 UCL · 1 UEL · 2 UECL' },
-    { code: 'dk', pts: 31.450,  spots: '1 UCL · 1 UEL · 2 UECL' },
-    { code: 'gr', pts: 30.125,  spots: '1 UCL · 1 UEL · 2 UECL' },
-    { code: 'pl', pts: 34.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'no', pts: 32.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'sv', pts: 33.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'hr', pts: 32.5,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'rs', pts: 27.5,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'ua', pts: 30.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'ro', pts: 28.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'hu', pts: 22.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'sk', pts: 20.5,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'si', pts: 19.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'bg', pts: 18.5,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'cy', pts: 18.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'il', pts: 17.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'az', pts: 13.0,  spots: '1 UCL · 1 UEL · 2 UECL' }, // ODHAD
-    { code: 'kz', pts: 12.0,  spots: '1 UCL · 1 UEL · 2 UECL' }  // ODHAD
-  ];
+  { code: 'en', pts: 109.935, spots: '4 UCL · 2 UEL · 1 UECL' },
+  { code: 'it', pts: 95.732,  spots: '4 UCL · 2 UEL · 1 UECL' },
+  { code: 'es', pts: 89.649,  spots: '4 UCL · 2 UEL · 1 UECL' },
+  { code: 'de', pts: 88.438,  spots: '4 UCL · 2 UEL · 1 UECL' },
+  { code: 'fr', pts: 75.796,  spots: '4 UCL · 2 UEL · 1 UECL' },
+  { code: 'pt', pts: 71.825,  spots: '3 UCL · 2 UEL · 1 UECL' },
+  { code: 'be', pts: 67.675,  spots: '2 UCL · 2 UEL · 1 UECL' },
+  { code: 'nl', pts: 59.187,  spots: '2 UCL · 2 UEL · 1 UECL' },
+  { code: 'tr', pts: 56.075,  spots: '2 UCL · 2 UEL · 1 UECL' },
+  { code: 'gr', pts: 48.512,  spots: '2 UCL · 2 UEL · 1 UECL' },
+  { code: 'cz', pts: 48.450,  spots: '2 UCL · 2 UEL · 1 UECL' },
+  { code: 'dk', pts: 46.931,  spots: '2 UCL · 2 UEL · 1 UECL' },
+  { code: 'pl', pts: 46.725,  spots: '2 UCL · 1 UEL · 1 UECL' },
+  { code: 'no', pts: 42.837,  spots: '2 UCL · 1 UEL · 2 UECL' },
+  { code: 'cy', pts: 35.943,  spots: '2 UCL · 1 UEL · 2 UECL' },
+  { code: 'ch', pts: 33.887,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'at', pts: 30.650,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'hu', pts: 29.562,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'sc', pts: 28.475,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'hr', pts: 28.156,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'se', pts: 27.000,  spots: '0 UCL · 1 UEL · 2 UECL' },
+  { code: 'ro', pts: 26.937,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'ua', pts: 25.337,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'az', pts: 24.187,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'il', pts: 24.125,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'si', pts: 24.093,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'bg', pts: 23.405,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'sk', pts: 22.375,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'rs', pts: 20.687,  spots: '1 UCL · 1 UEL · 2 UECL' },
+  { code: 'ru', pts: 17.332,  spots: '0 (vyloučeno)' }
+];
 
   // Reálné kluby pro rychlou simulaci ostatních zemí (pokud nejsou v aktuální hráčově tabulce)
   const CLUBS_DB = {
