@@ -124,7 +124,16 @@ k.forEach(x=>{const o=Object.keys(rn).find(y=>rn[y]==x);s[x]=P.st[x]!=null?P.st[
 function mig(){migSt();const d=NEWF();for(const k in d)if(P[k]==null)P[k]=d[k];if(!P.cw)mig0();for(const k in d.tr)if(P.tr[k]==null)P.tr[k]=0;if(L.cs==null)Object.assign(L,{cs:0,ca:[0,1,2,3,4,5,6,7],ip:[0,0],ws:0});if(!L.py){P.club.c=CT.findIndex(c=>(P.nat||'').includes(c[1].slice(0,5)));if(P.club.c<0)P.club.c=0;L=mkLeague(mkPyr(P.club.c,P.club))}if(L.ca&&L.ca.length<16){if(L.cs==0)L.ca=[...Array(16).keys()];else L.cs=4}if(L.es==null)L.es=3;if(L.mw==null)L.mw=0;if(!L.iv)L.iv=P.nt?mkEv():[];if(!L.v7){L.v7=1;Object.assign(L,{es:10,ep:0,lcs:3,lca:[]})}}
 function news(t,b,f){NF=f||hub;show('season');$('#season').innerHTML=`<div class="card"><h2>${t}</h2><p>${b}</p></div><button class="main" onclick="NF()">CONTINUE</button>`}
 const wn=(a,b)=>R()<.5+(L.t[a].str-L.t[b].str)/120?a:b;
-function fix(){if(L.cf)return L.cf;if(L.intl)return L.intl;
+function fix(){if(L.es==7&&L.euLeg!=null){
+  // osmifinále: dvojzápas, 2. zápas o 2 kola později
+  const d=L.euLeg===2?L.round>=L.euKoRound2:L.round>=L.euKoRound1;
+  if(d)return L.cf={ty:'eur',lb:(EUN[L.eu||1]||'')+' Round of 16',o:L.euOpp||{n:rn((L.eu||1)==1?0:1,1),str:cl(70,55,92)},st:'ko',leg:L.euLeg||1};
+}
+if(L.es==8&&L.euLeg!=null){
+  // play-off: dvojzápas, stejný princip
+  const d=L.euLeg===2?L.round>=L.euPoRound2:L.round>=L.euPoRound1;
+  if(d)return L.cf={ty:'eur',lb:(EUN[L.eu||1]||'')+' Play-off',o:L.euOpp||{n:rn((L.eu||1)==1?0:1,1),str:cl(65,55,92)},st:'po',leg:L.euLeg||1};
+}if(L.cf)return L.cf;if(L.intl)return L.intl;
 if(P.sup&&L.round==0&&!L.sd)return L.cf={ty:'sup',lb:'Super Cup',o:{n:rn(P.club.c,1),str:cl(P.club.str+ri(-2,6),50,95)}};
 while(L.cs<4&&L.round==rd([.05,.2,.4,.62][L.cs])){const a=L.ca,s=L.cs;
 if(a.includes(0)){const q=a.filter(x=>x),o=pick(q),rest=q.filter(x=>x!=o);L.cw=[];for(let i=0;i<rest.length;i+=2)L.cw.push(wn(rest[i],rest[i+1]));return L.cf={ty:'cup',o:L.t[o],oi:o,lb:CN[s]}}
@@ -143,6 +152,23 @@ if(!G.inj)P.mh.unshift(F.lb.split(' · ')[0]+': '+G.me+'-'+G.op+' v '+G.o.n+' ('
 if(F.ty=='lg')return 0;
 const win=G.res?R()<.5+(G.T.str-G.o.str)/120:G.me>G.op||(tie&&R()<.5+(G.T.str-G.o.str)/200),sc=G.me+'-'+G.op+(tie?' (penalties)':'')+' v '+G.o.n+'.';
 if(F.ty=='sup'){L.cf=null;L.sd=1;if(win){P.tr.sc=(P.tr.sc||0)+1;addT('sc',fd(),'sup')}news(win?'SUPER CUP WINNERS!':'Super Cup lost',sc);return 1}
+if(F.ty=='eur'&&(L.es==7||L.es==8)&&F.leg){
+  L.cf=null;
+  if(F.leg===1){
+    L.euAgg={me:G.me,op:G.op};
+    L.euLeg=2;
+    news('1st leg '+G.me+'-'+G.op,'Second leg after a short break.');
+    return 1;
+  }
+  const me=(L.euAgg?L.euAgg.me:0)+G.me, op=(L.euAgg?L.euAgg.op:0)+G.op;
+  let w=me>op;
+  if(me===op){w=R()<.5+(G.T.str-G.o.str)/200;news('Penalties',me+'-'+op+' on aggregate.')}
+  L.euAgg=null;L.euLeg=null;
+  if(L.es==7){ L.es=w?9:10 }   // 9 = osmifinále vyhráno -> další kolo (čtvrtfinále) zatím končí v 10
+  else { L.es=w?7:10 }         // play-off vyhráno -> osmifinále
+  news(w?'Through!':'Eliminated', me+'-'+op+' on aggregate.');
+  return 1;
+}
 if(F.ty=='eur'&&L.es<6){
   L.cf=null;
   const pw=G.res?(win?3:0):G.me>G.op?3:G.me==G.op?1:0;
@@ -153,8 +179,20 @@ if(F.ty=='eur'&&L.es<6){
     const tbl=(window.PR_TABLE&&PR_TABLE.buildRealTable)?PR_TABLE.buildRealTable({compKey:(L.euQ&&L.euQ.comp)||'ucl',stage:'group',opponent:''}):[];
     const rank=tbl.findIndex(r=>r.isUser)+1||99;
     L.euRank=rank;
-    if(rank<=8){L.es=7;news('League phase: #'+rank+', '+L.ep+' pts','Round of 16 next. '+sc)}
-    else if(rank<=24){L.es=8;news('League phase: #'+rank+', '+L.ep+' pts','Play-off next. '+sc)}
+    if(rank<=8){
+  L.es=7;
+  L.euLeg=1;
+  L.euKoRound1=L.round+2;   // 1. zápas za 2 kola (týdenní rozestup = 2 zápasy)
+  L.euKoRound2=L.round+6;   // 2. zápas 2 kola po 1.
+  news('League phase: #'+rank+', '+L.ep+' pts','Round of 16 next. '+sc);
+}
+else if(rank<=24){
+  L.es=8;
+  L.euLeg=1;
+  L.euPoRound1=L.round+2;
+  L.euPoRound2=L.round+6;
+  news('League phase: #'+rank+', '+L.ep+' pts','Play-off next. '+sc);
+}
     else{L.es=10;news('Out of the '+EUN[L.eu||1],'League phase: #'+rank+', '+L.ep+' pts. '+sc)}
   }else news('League Phase '+L.es+'/6',sc+' ('+L.ep+' pts)');
   return 1;
