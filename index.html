@@ -143,12 +143,22 @@ if(!G.inj)P.mh.unshift(F.lb.split(' · ')[0]+': '+G.me+'-'+G.op+' v '+G.o.n+' ('
 if(F.ty=='lg')return 0;
 const win=G.res?R()<.5+(G.T.str-G.o.str)/120:G.me>G.op||(tie&&R()<.5+(G.T.str-G.o.str)/200),sc=G.me+'-'+G.op+(tie?' (penalties)':'')+' v '+G.o.n+'.';
 if(F.ty=='sup'){L.cf=null;L.sd=1;if(win){P.tr.sc=(P.tr.sc||0)+1;addT('sc',fd(),'sup')}news(win?'SUPER CUP WINNERS!':'Super Cup lost',sc);return 1}
-if(F.ty=='eur'&&L.es<6){if(F.ty=='eur'){
-  const c=L.euRec||(L.euRec={mp:0,gd:0,pts:0});
+if(F.ty=='eur'&&L.es<6){
+  L.cf=null;
   const pw=G.res?(win?3:0):G.me>G.op?3:G.me==G.op?1:0;
-  c.mp++;c.gd+=G.me-G.op;c.pts+=pw;
-  try{localStorage.setItem('pr_eu_'+AS+'_s'+P.season,JSON.stringify(c))}catch(e){}
-}L.cf=null;const pw=G.res?(win?3:0):G.me>G.op?3:G.me==G.op?1:0;L.ep=(L.ep||0)+pw;L.es++;if(L.es==6){if(L.ep>=[0,7,6,5][L.eu||1])news(EUN[L.eu||1]+': through!','League phase: '+L.ep+' pts. Round of 16 next. '+sc);else{L.es=10;news('Out of the '+EUN[L.eu||1],'League phase: '+L.ep+' pts, not enough. '+sc)}}else news('League Phase '+L.es+'/6',sc+' ('+L.ep+' pts)');return 1}
+  L.ep=(L.ep||0)+pw;
+  L.es++;
+  if(L.es==6){
+    // poslední zápas ligové fáze: pořadí z buildRealTable (simulace + skutečné body hráče)
+    const tbl=(window.PR_TABLE&&PR_TABLE.buildRealTable)?PR_TABLE.buildRealTable({compKey:(L.euQ&&L.euQ.comp)||'ucl',stage:'group',opponent:''}):[];
+    const rank=tbl.findIndex(r=>r.isUser)+1||99;
+    L.euRank=rank;
+    if(rank<=8){L.es=7;news('League phase: #'+rank+', '+L.ep+' pts','Round of 16 next. '+sc)}
+    else if(rank<=24){L.es=8;news('League phase: #'+rank+', '+L.ep+' pts','Play-off next. '+sc)}
+    else{L.es=10;news('Out of the '+EUN[L.eu||1],'League phase: #'+rank+', '+L.ep+' pts. '+sc)}
+  }else news('League Phase '+L.es+'/6',sc+' ('+L.ep+' pts)');
+  return 1;
+}
 if(F.ty=='eur'){L.cf=null;const f=L.es==9;if(win)L.es++;else L.es=10;if(win&&f){P.tr.eu++;addT(['','cl','el','ecl'][L.eu||1],fd(),'eur');news('🌟 '+EUN[L.eu||1].toUpperCase()+' WINNERS!','Champions of Europe! '+sc)}else news(win?EUN[L.eu||1]+': through!':'Out of the '+EUN[L.eu||1],sc);return 1}
 if(F.ty=='lcup'){const f=/ Final$/.test(F.lb);L.lca=[...L.lcw,win?0:F.oi];L.lcs++;L.cf=null;if(win&&f){P.tr.lc=(P.tr.lc||0)+1;P.cupw=1;addT('lc',fd(),'lcup');news('LEAGUE CUP WINNERS!','You won the League Cup final! '+sc)}else news(win?'League Cup: through!':'Knocked out of the League Cup',sc);return 1}
 if(F.ty=='int'&&F.ei!=null){intlPost(F,win,sc);return 1}
