@@ -451,49 +451,37 @@
     return { compKey, stage, opponent, matchLine };
   }
 
-  function getRecordedCupStats(compKey, season) {
-    const key = `pr_cup_stats_s${season}_${compKey}`;
-    try {
-      const data = JSON.parse(localStorage.getItem(key) || 'null');
-      if (data && typeof data.mp === 'number') return data;
-    } catch (e) {}
-    return { mp: 0, pts: 0, gd: 0, opponents: [] };
-  }
-
-  function watchMatchResults() {
-    const resEl = document.getElementById('res');
-    if (!resEl) return;
-    new MutationObserver(() => {
-      if (!resEl.innerText.trim()) return;
-      const ctx = detectMatchContext();
-      if (!ctx) return;
-      const save = getActiveSave();
-      const key = `pr_cup_stats_s${save.season}_${ctx.compKey}`;
-      const stamp = resEl.innerText.slice(0, 60);
-      if (resEl.dataset.lastRecorded === stamp) return;
-      resEl.dataset.lastRecorded = stamp;
-
-      const stats = getRecordedCupStats(ctx.compKey, save.season);
-      const matchEl = document.getElementById('match');
-      const mTxt = matchEl ? matchEl.innerText : '';
-      const scoreMatch = mTxt.match(/(\d+)\s*[-–]\s*(\d+)/);
-      if (scoreMatch && ctx.stage === 'group') {
-        const g1 = Number(scoreMatch[1]);
-        const g2 = Number(scoreMatch[2]);
-        const isAway = mTxt.indexOf(save.club) > mTxt.indexOf(' v ') && mTxt.indexOf(' v ') !== -1;
-        const gf = isAway ? g2 : g1;
-        const ga = isAway ? g1 : g2;
-        stats.mp += 1;
-        stats.gd += (gf - ga);
-        if (gf > ga) stats.pts += 3;
-        else if (gf === ga) stats.pts += 1;
-        if (ctx.opponent && !stats.opponents.includes(ctx.opponent)) {
-          stats.opponents.push(ctx.opponent);
-        }
-        localStorage.setItem(key, JSON.stringify(stats));
-      }
-    }).observe(resEl, { childList: true, subtree: true });
-  }
+  function getRecordedCupStats(compKey, season){
+  const slot=(window.PR&&PR.AS!=null)?PR.AS:-1;
+  if(slot<0)return{mp:0,pts:0,gd:0,opponents:[]};
+  const key=`pr_cup_stats_${slot}_s${season}_${compKey}`;
+  try{
+    const data=JSON.parse(localStorage.getItem(key)||'null');
+    if(data&&typeof data.mp==='number')return data;
+  }catch(e){}
+  return{mp:0,pts:0,gd:0,opponents:[]};
+}
+  function watchMatchResults(){
+  // Zápis jen z herního stavu; žádný MutationObserver nad #res.
+  let lastAp=-1;
+  setInterval(()=>{
+    const P=window.PR&&PR.P;
+    if(!P||P.ap===lastAp)return;
+    lastAp=P.ap;
+    if(!P.lastCup)return;            // hra nastaví P.lastCup při konci zápasu (viz 1c)
+    const r=P.lastCup;               // {comp, stage, gf, ga, opp, season}
+    if(r.stage!=='group')return;
+    const slot=PR.AS;
+    if(slot==null||slot<0)return;
+    const key=`pr_cup_stats_${slot}_s${r.season}_${r.comp}`;
+    const s=getRecordedCupStats(r.comp,r.season);
+    s.mp+=1;s.gd+=(r.gf-r.ga);
+    s.pts+=r.gf>r.ga?3:r.gf===r.ga?1:0;
+    if(r.opp&&!s.opponents.includes(r.opp))s.opponents.push(r.opp);
+    try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}
+    P.lastCup=null;
+  },500);
+}
 
   function buildRealTable(ctx) {
     const save = getActiveSave();
