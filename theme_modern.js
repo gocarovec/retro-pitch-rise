@@ -1,15 +1,4 @@
 // ... existing code ...
-      /* Načtení lokálního fontu Zekton (stačí nahrát Zekton.ttf do složky hry na GitHubu) */
-      @font-face {
-        font-family: 'Zekton';
-        src: url('./Zekton.ttf') format('truetype'),
-             url('./zekton.ttf') format('truetype'),
-             url('./Zekton.woff2') format('woff2');
-        font-weight: 400 900;
-        font-style: normal;
-        font-display: swap;
-      }
-
       /* === FUTURISTIC DARK NEON THEME (Green + Electric Blue) === */
       body.theme-modern,
       body.theme-modern *,
