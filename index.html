@@ -788,7 +788,9 @@ const SX={nu:[['Sports Science Lab',90000,0,600,0],['Global Nutrition Institute'
 for(const it of SH){if(SX[it[0]])it[3].push(...SX[it[0]])}
 function moodCalc(){let m=0;for(const it of SH){const l=lvl(it[0]);if(l)m+=it[3][l-1][4]}P.mood=cl(50+m*2+(P.mb||0),0,100)}
 function upk(){return SH.reduce((s,it)=>{const l=lvl(it[0]);return s+(l?it[3][l-1][3]:0)},0)}
-function weekly(){let fm=0;for(const it of SH){const l=lvl(it[0]);if(l)fm+=it[3][l-1][2]}P.money=Math.max(0,P.money-upk());P.fame+=fm;P.en=cl(P.en-12+25+Math.min(lvl('nu')*5,25)+Math.min(lvl('ph'),3)*6+lvl('pt')*2,0,100);P.tw=0;P.vwk=0;P.wk=(P.wk||0)+1;P.mb=Math.floor((P.mb||0)*.75);moodCalc()}
+function weekly(){let fm=0;for(const it of SH){const l=lvl(it[0]);if(l)fm+=it[3][l-1][2]}P.money=Math.max(0,P.money-upk());P.fame+=fm;P.en=cl(P.en-12+25+Math.min(lvl('nu')*5,25)+Math.min(lvl('ph'),3)*6+lvl('pt')*2,0,100);P.wk=(P.wk||0)+1;
+if(P.wk%2===0){P.tw=0;P.vwk=0}   // nový kalendářní týden po každém 2. zápase
+P.mb=Math.floor((P.mb||0)*.75);moodCalc()}
 function shopScr(){show('table');moodCalc();$('#table').innerHTML=`<div class='card'><h2>LUXURY SHOP</h2><p>💰 £${P.money.toLocaleString()} · Mood ${P.mood}% · Upkeep £${upk().toLocaleString()}/wk</p><p><small>Energy ${Math.round(P.en)}%</small></p></div>`+shopX()+SH.map((it,i)=>{const l=lvl(it[0]),nx=it[3][l],cur=l?it[3][l-1][0]:'-';return (i==0||SH[i-1][1]!=it[1]?`<h2 style='margin-top:10px'>${it[1]}</h2>`:'')+`<div style='margin:6px 0'><b>${it[2]}</b>: ${cur}</div><button class='s' ${!nx||P.money<nx[1]?'disabled':''} onclick='shop("${it[0]}")'>${nx?nx[0]+'<br><small>£'+nx[1].toLocaleString()+' · +'+nx[2]+' Fame/wk · -£'+nx[3]+'/wk'+(nx[4]?' · Mood +'+nx[4]*2:'')+'</small>':'MAX'}</button>`}).join('')+`<button class='s' onclick='hub()'>← BACK</button>`}
 function shop(id){const it=SH.find(x=>x[0]==id),l=lvl(id),nx=it[3][l];if(!nx||P.money<nx[1])return;P.money-=nx[1];P.own[id]=l+1;moodCalc();save();shopScr()}
 Object.assign(RC,{
@@ -864,8 +866,27 @@ function careerScr(){show('table');const av=P.rn?(P.rs/P.rn).toFixed(2):'-',gk=P
 $('#table').innerHTML=`<div class='card'><h2>CAREER STATS</h2>${rw('Appearances',P.ap)}${rw('Goals',P.g)}${rw('Assists',P.a)}${gk?rw('Clean sheets',P.cs):''}${rw('Average rating',av)}${rw('Fame',P.fame)}</div><div class='card'><h2>TROPHY CABINET</h2><div class='trg'>${TR.map(d=>{const n=cnt(d[0]);return `<div onclick='trophy("${d[0]}")' style='text-align:center;cursor:pointer;opacity:${n?1:.35}'><div style='font-size:28px'>${d[1]}</div><b>${n}</b><br><small>${trn(d)}</small></div>`}).join('')}</div><p><small>Tap a trophy for its history</small></p></div><div class='card'><h2>TIMELINE</h2>${P.hist.map(h=>`<div>S${h.s}: ${h.c} (${TN[h.t]}) · #${h.p}</div>`).join('')}<div>S${P.season}: ${P.club.n} (${TN[P.club.tier]}) · current</div></div><div class='card'><h2>RECENT MATCHES</h2>${P.mh.length?P.mh.map(m=>`<div>${m}</div>`).join(''):'No matches yet.'}</div><button class='s' onclick='hub()'>← BACK</button>`}
 /* ---------- v9: 5 career save slots ---------- */
 let AS=-1,NS=0,DEL=-1;
-let SLOTS_BAD=false,QF=0,BAKD=false; function slots(){const raw=localStorage.getItem('pr_slots');if(raw==null)return[null,null,null,null,null];try{const a=JSON.parse(raw);if(Array.isArray(a))return Array.from({length:5},(_,i)=>a[i]||null)}catch(e){}if(!SLOTS_BAD){SLOTS_BAD=true;try{localStorage.setItem('pr_slots_corrupt',raw)}catch(e){}}return[null,null,null,null,null]}
-function putSlots(s){try{const old=localStorage.getItem('pr_slots');if(!BAKD&&old&&!SLOTS_BAD){try{localStorage.setItem('pr_slots_bak',old)}catch(e){}BAKD=true}localStorage.setItem('pr_slots',JSON.stringify(s));SLOTS_BAD=false;return true}catch(e){if(!QF++)alert('Save failed: storage full?');return false}}
+let SLOTS_BAD=false,QF=0,BAKD=false;let SLOTS_BAD_LOCK=false; function slots(){
+  const raw=localStorage.getItem('pr_slots');
+  if(raw==null)return[null,null,null,null,null];
+  try{
+    const a=JSON.parse(raw);
+    if(Array.isArray(a))return Array.from({length:5},(_,i)=>a[i]||null);
+  }catch(e){}
+  // poškozená data: NEpřepisovat, ale označit a vrátit "zamčeno"
+  if(!SLOTS_BAD){SLOTS_BAD=true;try{localStorage.setItem('pr_slots_corrupt_'+Date.now(),raw)}catch(e){}}
+  SLOTS_BAD_LOCK=true;
+  return[null,null,null,null,null];
+}const raw=localStorage.getItem('pr_slots');if(raw==null)return[null,null,null,null,null];try{const a=JSON.parse(raw);if(Array.isArray(a))return Array.from({length:5},(_,i)=>a[i]||null)}catch(e){}if(!SLOTS_BAD){SLOTS_BAD=true;try{localStorage.setItem('pr_slots_corrupt',raw)}catch(e){}}return[null,null,null,null,null]}
+function putSlots(s){
+  if(SLOTS_BAD_LOCK){alert('Uložená data jsou poškozená. Nové zápisy jsou zablokované, aby se nepřepsala předchozí data.');return false}
+  try{
+    const old=localStorage.getItem('pr_slots');
+    if(!BAKD&&old&&!SLOTS_BAD){try{localStorage.setItem('pr_slots_bak',old)}catch(e){}BAKD=true}
+    localStorage.setItem('pr_slots',JSON.stringify(s));
+    SLOTS_BAD=false;return true;
+  }catch(e){if(!QF++)alert('Save failed: storage full?');return false}
+}
 function migSlots(){try{if(localStorage.getItem('pr_slots')==null){const o=JSON.parse(localStorage.getItem('pr1')),s=[null,null,null,null,null];if(o&&o.P)s[0]={P:o.P,L:o.L,ts:Date.now()};putSlots(s)}}catch(e){}}
 const esc=t=>String(t).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
 function slotsScr(){show('slots');const s=slots();$('#slots').innerHTML=`<div class='card'><h2>CAREER SLOTS</h2></div>`+s.map((x,i)=>{if(!x)return `<div class='card'><h2>Save Slot ${i+1}</h2><p>+ Empty Slot</p><button class='s' onclick='newSlot(${i})'>Start New Career in this Slot</button></div>`;const p=x.P,o=Math.round(Object.values(p.st).reduce((a,b)=>a+b,0)/Object.values(p.st).length),c=(CT[p.club.c]||CT[0])[0];return `<div class='card'><h2>Save Slot ${i+1}${i==AS?' \u2605':''}</h2><div class='row'><b>${esc(p.name)}</b><b class='px' style='background:#ffd23f;color:#222;padding:2px 6px;border-radius:4px;font-size:9px'>${p.pos}</b></div><p style='margin:4px 0'>OVR <b>${o}</b> \u00b7 Age ${p.age} \u00b7 Season ${p.season}<br>${c} ${esc(p.club.n)}<br><small>Saved: ${new Date(x.ts).toLocaleString()}</small></p><div class='ctl'><button onclick='loadSlot(${i})'>Load Career</button><button class='s' onclick='delSlot(${i})'>${DEL==i?'Confirm Delete?':'Delete Save'}</button></div></div>`}).join('')}
@@ -873,7 +894,23 @@ function loadSlot(i){const x=slots()[i];if(!x)return;P=x.P;L=x.L;AS=i;DEL=-1;try
 function newSlot(i){NS=i;DEL=-1;show('create')}
 function delSlot(i){if(DEL!=i){DEL=i;return slotsScr()}const s=slots();s[i]=null;putSlots(s);if(AS==i){AS=-1;P=null}DEL=-1;slotsScr()}
 function resetSave(){if(!confirm('Delete your saved career? This cannot be undone.'))return;if(AS>=0){const s=slots();s[AS]=null;putSlots(s);AS=-1;P=null}$('#modal').classList.add('hidden');slotsScr()}
-function impSave(){const s=prompt('Paste save data:');if(!s)return;const bP=P,bL=L,bA=AS;try{const o=JSON.parse(s);if(!o.P||!o.L)throw 0;P=o.P;L=o.L;mig();const sl=slots();let i=sl.findIndex(x=>!x);if(i<0)i=bA>=0?bA:0;sl[i]={P,L,ts:Date.now()};if(!putSlots(sl))throw 0;AS=i;try{localStorage.setItem('pr_active',i)}catch(e){}}catch(e){P=bP;L=bL;AS=bA;alert('Invalid save data.');return}$('#modal').classList.add('hidden');hub()}
+function impSave(){
+  const s=prompt('Paste save data:');if(!s)return;
+  let o;
+  try{o=JSON.parse(s)}catch(e){alert('Invalid save data.');return}
+  const ok=o&&o.P&&o.L&&o.P.club&&o.P.st&&Array.isArray(o.L.t)&&Array.isArray(o.L.sched)&&typeof o.P.season==='number';
+  if(!ok){alert('Invalid save data.');return}
+  const sl=slots();
+  const i=sl.findIndex(x=>!x);
+  if(i<0){alert('Všech 5 slotů je obsazeno. Nejdřív uvolněte jeden slot.');return}
+  const bP=P,bL=L,bA=AS;
+  P=o.P;L=o.L;mig();
+  sl[i]={P,L,ts:Date.now()};
+  if(!putSlots(sl)){P=bP;L=bL;AS=bA;return}
+  AS=i;
+  try{localStorage.setItem('pr_active',i)}catch(e){}
+  $('#modal').classList.add('hidden');hub();
+}
 /* ---------- v10: boosters + position offers ---------- */
 const CS=[['vit','Isotonic Energy Pack',.05,40,20,0],['spa','Cryotherapy & Spa Session',.10,90,45,10],['gala','Private Weekend Getaway',.15,140,15,30]];
 const PG={GK:[['gg','Custom Grip Gloves','s','Handling'],['rp','Reflex Training Light Pods','s','Reflexes'],['pa','Penalty Analyst Tablet','k'],['nk','Neck & Core Mobility Kit','x']],
