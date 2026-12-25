@@ -112,6 +112,28 @@
         box-shadow: 0 6px 20px rgba(0, 176, 255, 0.38) !important;
         font-weight: 800 !important;
       }
+
+      /* Nadpisy a texty, které byly žluté -> neonově zelená / modrá */
+      body.theme-modern #modal h2,
+      body.theme-modern #modal h3,
+      body.theme-modern #match h3,
+      body.theme-modern .pr-gold-text {
+        color: #00E676 !important;
+      }
+
+      /* Časová lišta v zápase a ostatní žluté progress bary -> neonový přechod */
+      body.theme-modern .pr-neon-bar {
+        background: linear-gradient(90deg, #00E676 0%, #00B0FF 100%) !important;
+        box-shadow: 0 0 12px rgba(0, 230, 118, 0.45) !important;
+      }
+
+      /* Zelená tlačítka (např. Spustit tutoriál a neaktivní záložky) -> moderní tmavě zelený neon */
+      body.theme-modern .pr-green-btn {
+        background: rgba(0, 230, 118, 0.16) !important;
+        border: 1px solid rgba(0, 230, 118, 0.5) !important;
+        color: #f0fdf4 !important;
+        box-shadow: none !important;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -152,9 +174,28 @@
       const m = bg.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
       if (m) {
         const r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
+        // Žlutá / zlatá tlačítka (včetně aktivní záložky v Průvodci hrou) -> modrá
         if (r > 180 && g > 140 && b < 110) {
           btn.classList.add('pr-blue-btn');
+          btn.classList.remove('pr-green-btn');
         }
+        // Stará matná zelená tlačítka (např. Spustit tutoriál, záložky v Průvodci) -> moderní neonová
+        else if (r < 90 && g > 110 && g < 190 && b < 120) {
+          btn.classList.add('pr-green-btn');
+        }
+      }
+    });
+
+    // Přebarví žluté texty a žluté progress bary (např. čas v zápase, nadpis klíčového momentu, podnadpis v Průvodci)
+    document.querySelectorAll('#match div, #match span, #match h3, #modal div, #modal span, #modal h2, #modal h3').forEach(el => {
+      const cs = getComputedStyle(el);
+      const bm = cs.backgroundColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
+      if (bm && Number(bm[1]) > 180 && Number(bm[2]) > 140 && Number(bm[3]) < 110 && el.clientHeight > 0 && el.clientHeight <= 24) {
+        el.classList.add('pr-neon-bar');
+      }
+      const cm = cs.color.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
+      if (cm && Number(cm[1]) > 180 && Number(cm[2]) > 140 && Number(cm[3]) < 110) {
+        el.classList.add('pr-gold-text');
       }
     });
   }
@@ -164,7 +205,9 @@
     localStorage.setItem(STORAGE_KEY, mode);
     document.body.classList.toggle('theme-modern', mode === 'modern');
     if (mode === 'classic') {
-      document.querySelectorAll('.pr-blue-btn').forEach(b => b.classList.remove('pr-blue-btn'));
+      document.querySelectorAll('.pr-blue-btn,.pr-green-btn,.pr-neon-bar,.pr-gold-text').forEach(b => {
+        b.classList.remove('pr-blue-btn', 'pr-green-btn', 'pr-neon-bar', 'pr-gold-text');
+      });
     } else {
       recolorYellowButtons();
     }
@@ -217,7 +260,10 @@
 
     const modalEl = document.getElementById('modal');
     if (modalEl) {
-      new MutationObserver(injectSettingsUI).observe(modalEl, { attributes: true, attributeFilter: ['class'] });
+      new MutationObserver(() => {
+        injectSettingsUI();
+        if (mode === 'modern') recolorYellowButtons();
+      }).observe(modalEl, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
     }
 
     const appEl = document.getElementById('app');
