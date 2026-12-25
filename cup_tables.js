@@ -482,58 +482,129 @@
     P.lastCup=null;
   },500);
 }
+function leagueClubPool(comp, userClub, userCountry){
+  // vrací pole 36 názvů klubů; hráčův klub je vždy zařazen
+  const seen=new Set();
+  const out=[];
+  const add=n=>{
+    if(!n)return;
+    const k=n.trim();
+    if(!k||seen.has(k))return;
+    seen.add(k);out.push(k);
+  };
+  add(userClub);
+  // tier 1 hráčovy země a pak tier 1 ostatních zemí podle pořadí BASE_UEFA
+  const order=(typeof BASE_UEFA!=='undefined'?BASE_UEFA:[]).map(u=>u.code);
+  const idxList=order.map(c=>CT_CODE.indexOf(c)).filter(i=>i>=0);
+  idxList.forEach(ci=>{
+    if(out.length>=36)return;
+    const list=(RC[ci+'-1']||'').split(',');
+    list.forEach(add);
+  });
+  // doplnění z POOLS (záloha), pokud pořád chybí
+  Object.values(POOLS).flat().forEach(add);
+  // poslední pojistka: uměle pojmenované kluby (jen pokud zdroje nestačí)
+  let fill=1;
+  while(out.length<36)add(`${comp.toUpperCase()} klub ${fill++}`);
+  return out.slice(0,36);
+}
 
-  function buildRealTable(ctx) {
-    const save = getActiveSave();
-    const isIntl = ctx.compKey === 'unl' || ctx.compKey === 'euro' || ctx.compKey === 'wc';
-    const userTeam = isIntl ? save.nation : save.club;
-    const pool = isIntl ? POOLS.unl : (POOLS[ctx.compKey] || POOLS.ucl);
-    const groupSize = isIntl ? 4 : 8;
-    const maxMp = isIntl ? 6 : 8;
-
-    const rec = getRecordedCupStats(ctx.compKey, save.season);
-    const isKnockout = ctx.stage !== 'group';
-    const mp = isKnockout ? maxMp : Math.max(rec.mp, Math.min(maxMp - 1, Math.floor(save.leagueMp / 4)));
-
-    const mustInclude = [...rec.opponents];
-    if (ctx.opponent && !isKnockout && !mustInclude.includes(ctx.opponent)) {
-      mustInclude.unshift(ctx.opponent);
+function buildLeaguePhase(comp,save){
+  const teams=leagueClubPool(comp,save.club,save.nation);
+  const seed=save.season*137+comp.length*29;
+  const rows=teams.map((name,i)=>{
+    // síla podle pořadí zdroje: nejdřív nejsilnější kluby (RC je seřazený od nejsilnějšího)
+    const str=Math.max(.2,.85-i*.018)+(seededRand(seed+i*7)-.5)*.1;
+    let pts=0,gd=0;
+    for(let m=1;m<=8;m++){
+      const r=seededRand(seed+i*31+m*17);
+      if(r<str*.6){pts+=3;gd+=1+Math.floor(seededRand(seed+m+i)*2)}
+      else if(r<str*.6+.22)pts+=1;
+      else gd-=1+Math.floor(seededRand(seed+m*3+i)*2);
     }
+    return{name,pts,gd,isUser:name===save.club};
+  });
+  rows.sort((a,b)=>b.pts-a.pts||b.gd-a.gd);
+  rows.forEach((r,i)=>r.rank=i+1);
+  return rows;
+}
+  function buildRealTable(ctx) {
+  const save = getActiveSave();
+  const isEuro = ctx.compKey === 'ucl' || ctx.compKey === 'uel' || ctx.compKey === 'uecl';
+  const isIntl = ctx.compKey === 'unl' || ctx.compKey === 'euro' || ctx.compKey === 'wc';
 
-    const seedBase = save.season * 137 + ctx.compKey.charCodeAt(0) * 29;
-    const otherPool = pool.filter(n =>
-      n.toLowerCase() !== userTeam.toLowerCase() &&
-      !mustInclude.some(m => m.toLowerCase() === n.toLowerCase())
-    );
-    otherPool.sort((a, b) => seededRand(seedBase + a.length * 13) - seededRand(seedBase + b.length * 17));
-
-    const opponents = [...mustInclude, ...otherPool].slice(0, groupSize - 1);
-    const teams = [userTeam, ...opponents];
-
-    const rows = teams.map((name, idx) => {
-      const isUser = idx === 0;
-      if (isUser && rec.mp > 0 && !isKnockout) {
+  // Evropské soutěže: 36týmová ligová fáze
+  if (isEuro) {
+    const teams = leagueClubPool(ctx.compKey, save.club, save.nation);
+    const seed = save.season * 137 + ctx.compKey.charCodeAt(0) * 29;
+    const rec = getRecordedCupStats(ctx.compKey, save.season);
+    const rows = teams.map((name, i) => {
+      const isUser = name === save.club;
+      if (isUser && rec.mp > 0) {
         return { name, mp: rec.mp, gd: rec.gd, pts: rec.pts, isUser: true };
       }
-      const str = isUser ? (isKnockout ? 0.78 : 0.62) : Math.max(0.28, 0.74 - idx * 0.06);
-      let pts = 0;
-      let gd = 0;
-      for (let m = 1; m <= mp; m++) {
-        const r = seededRand(seedBase + idx * 41 + m * 23);
-        if (r < str * 0.68) {
-          pts += 3;
-          gd += 1 + Math.floor(seededRand(seedBase + m + idx) * 2);
-        } else if (r < str * 0.68 + 0.22) {
-          pts += 1;
-        } else {
-          gd -= 1 + Math.floor(seededRand(seedBase + m * 5 + idx) * 2);
-        }
+      const str = Math.max(0.2, 0.85 - i * 0.018) + (seededRand(seed + i * 7) - 0.5) * 0.1;
+      let pts = 0, gd = 0;
+      for (let m = 1; m <= 8; m++) {
+        const r = seededRand(seed + i * 31 + m * 17);
+        if (r < str * 0.6) { pts += 3; gd += 1 + Math.floor(seededRand(seed + m + i) * 2); }
+        else if (r < str * 0.6 + 0.22) pts += 1;
+        else gd -= 1 + Math.floor(seededRand(seed + m * 3 + i) * 2);
       }
-      return { name, mp, gd, pts, isUser };
+      return { name, mp: 8, gd, pts, isUser };
     });
-
-    return rows.sort((a, b) => b.pts - a.pts || b.gd - a.gd);
+    rows.sort((a, b) => b.pts - a.pts || b.gd - a.gd);
+    return rows;
   }
+
+  // Ostatní soutěže: původní logika (beze změny)
+  const userTeam = isIntl ? save.nation : save.club;
+  const pool = isIntl ? POOLS.unl : (POOLS[ctx.compKey] || POOLS.ucl);
+  const groupSize = isIntl ? 4 : 8;
+  const maxMp = isIntl ? 6 : 8;
+
+  const rec = getRecordedCupStats(ctx.compKey, save.season);
+  const isKnockout = ctx.stage !== 'group';
+  const mp = isKnockout ? maxMp : Math.max(rec.mp, Math.min(maxMp - 1, Math.floor(save.leagueMp / 4)));
+
+  const mustInclude = [...rec.opponents];
+  if (ctx.opponent && !isKnockout && !mustInclude.includes(ctx.opponent)) {
+    mustInclude.unshift(ctx.opponent);
+  }
+
+  const seedBase = save.season * 137 + ctx.compKey.charCodeAt(0) * 29;
+  const otherPool = pool.filter(n =>
+    n.toLowerCase() !== userTeam.toLowerCase() &&
+    !mustInclude.some(m => m.toLowerCase() === n.toLowerCase())
+  );
+  otherPool.sort((a, b) => seededRand(seedBase + a.length * 13) - seededRand(seedBase + b.length * 17));
+
+  const opponents = [...mustInclude, ...otherPool].slice(0, groupSize - 1);
+  const teams = [userTeam, ...opponents];
+
+  const rows = teams.map((name, idx) => {
+    const isUser = idx === 0;
+    if (isUser && rec.mp > 0 && !isKnockout) {
+      return { name, mp: rec.mp, gd: rec.gd, pts: rec.pts, isUser: true };
+    }
+    const str = isUser ? (isKnockout ? 0.78 : 0.62) : Math.max(0.28, 0.74 - idx * 0.06);
+    let pts = 0, gd = 0;
+    for (let m = 1; m <= mp; m++) {
+      const r = seededRand(seedBase + idx * 41 + m * 23);
+      if (r < str * 0.68) {
+        pts += 3;
+        gd += 1 + Math.floor(seededRand(seedBase + m + idx) * 2);
+      } else if (r < str * 0.68 + 0.22) {
+        pts += 1;
+      } else {
+        gd -= 1 + Math.floor(seededRand(seedBase + m * 5 + idx) * 2);
+      }
+    }
+    return { name, mp, gd, pts, isUser };
+  });
+
+  return rows.sort((a, b) => b.pts - a.pts || b.gd - a.gd);
+}
 
   function renderBracketHtml(ctx, table) {
     const t = TXT[getLang()];
