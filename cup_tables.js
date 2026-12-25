@@ -537,7 +537,8 @@ function buildLeaguePhase(comp,save){
   if (isEuro) {
     const teams = leagueClubPool(ctx.compKey, save.club, save.nation);
     const seed = save.season * 137 + ctx.compKey.charCodeAt(0) * 29;
-    const rec = getRecordedCupStats(ctx.compKey, save.season);
+    const eu = JSON.parse(localStorage.getItem('pr_eu_'+PR.AS+'_s'+save.season)||'null');
+const rec = eu || {mp:0,gd:0,pts:0};
     const rows = teams.map((name, i) => {
       const isUser = name === save.club;
       if (isUser && rec.mp > 0) {
