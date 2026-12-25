@@ -820,4 +820,5 @@ const rec = eu || {mp:0,gd:0,pts:0};
 
   watchMatchResults();
   updateHubUI();
+  window.PR_TABLE={buildRealTable,getActiveSave};
 })();
