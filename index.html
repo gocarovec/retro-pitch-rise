@@ -759,13 +759,13 @@ if(G.mm.includes(G.m)){clearInterval(tm);startMoment()}}
 const cv=$('#cv'),cx=cv.getContext('2d');
 function startMoment(){const tp=pick(MOM[P.pos]),s=Math.min(99,P.st[tp.s]+(P.kmb||0)),dif=cl(1-(G.o.str-P.club.str)/150,.7,1.2);
 M={tp,s,t0:performance.now(),done:0,last:0,res:null,dir:ri(0,2),T:1+s/80,ch:null,c:.25+R()*.5,w:cl((12+(s-40)*.45)/100*dif,.08,.5),o:ri(0,2),iv:(450+s*6)/1000};
-$('#mt').textContent=tp.ti+' ('+tp.s+' '+s+')';$('#md').textContent=HINT[tp.t]+(matchMedia('(hover:hover)').matches?' [Keys: ← ↑ → or Space]':'');$('#ctl').innerHTML=tp.t=='time'?`<button data-l="1">${/tackle/i.test(tp.ti)?'TACKLE!':/intercept/i.test(tp.ti)?'INTERCEPT!':/head|cross|corner/i.test(tp.ti)?'HEAD IT!':/pass|distrib/i.test(tp.ti)?'PASS!':'SHOOT!'}</button>`:(tp.t=='dive'?['◀ DIVE','▲ HOLD','DIVE ▶']:['◀ LEFT','▲ MID','RIGHT ▶']).map((x,i)=>`<button data-l="${i}">${x}</button>`).join('');$('#mom').classList.remove('hidden');$('#match').classList.add('mm');say('⏸ KEY MOMENT: '+tp.ti);raf=requestAnimationFrame(loop)}
+$('#mt').textContent=tp.ti+' ('+tp.s+' '+s+')';$('#md').textContent=HINT[tp.t]+(matchMedia('(hover:hover)').matches?' [Keys: ← ↑ → or Space]':'');$('#ctl').innerHTML=(window.PR_SHOT_UI&&PR_SHOT_UI(tp,P.pos))||(tp.t=='time'?`<button data-l="1">${/tackle/i.test(tp.ti)?'TACKLE!':/intercept/i.test(tp.ti)?'INTERCEPT!':/head|cross|corner/i.test(tp.ti)?'HEAD IT!':/pass|distrib/i.test(tp.ti)?'PASS!':'SHOOT!'}</button>`:(tp.t=='dive'?['◀ DIVE','▲ HOLD','DIVE ▶']:['◀ LEFT','▲ MID','RIGHT ▶']).map((x,i)=>`<button data-l="${i}">${x}</button>`).join(''));$('#mom').classList.remove('hidden');$('#match').classList.add('mm');say('⏸ KEY MOMENT: '+tp.ti);raf=requestAnimationFrame(loop)}
 function fin(r){sfx('kick');M.done=1;M.res=r;M.ft=(performance.now()-M.t0)/1000;setTimeout(()=>endMoment(r),1000)}
 cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*320;act(x<107?0:x<213?1:2)});
-$('#ctl').addEventListener('pointerdown',e=>{const l=e.target.dataset.l;if(l!=null)act(+l)});
+$('#ctl').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||b.dataset.l==null)return;if(window.PR_SHOT_PICK)PR_SHOT_PICK(b);act(+b.dataset.l)});
 function act(l){if(!M||M.done||PZ)return;const t=(performance.now()-M.t0)/1000;
 if(M.tp.t=='dive'){if(M.ch==null)M.ch=l}
-else if(M.tp.t=='time'){const d=Math.abs(.5+.5*Math.sin(t*3.4)-M.c);fin(d<M.w/6?2:d<M.w/2?1:0)}
+else if(M.tp.t=='time'){fin(window.PR_SHOT_RESULT?PR_SHOT_RESULT(M,t):(Math.abs(.5+.5*Math.sin(t*3.4)-M.c)<M.w/6?2:0))}
 else fin(l==M.o?2:0)}
 function loop(now){if(!M)return;if(PZ){M.t0+=now-(M.lp||now);M.lp=now;raf=requestAnimationFrame(loop);return}M.lp=0;const t=(now-M.t0)/1000,c=cx,tp=M.tp;
 c.fillStyle='#1c7a3a';c.fillRect(0,0,320,200);c.fillStyle='#ffffff18';for(let i=0;i<8;i+=2)c.fillRect(i*40,0,40,200);c.textAlign='center';
@@ -990,7 +990,7 @@ P.pgc[x[2]]=(P.pgc[x[2]]||0)+1;if(x[2]=='s')P.sgS=P.season;P.po.b.push(id);save(
 function pgRef(){const rf=Math.max(50,Math.round(wage()*.05));if(P.money<rf)return;P.money-=rf;pgRoll();save();shopScr()}
 
 window.PR={get P(){return P},get L(){return L},get AS(){return AS},get LANG(){return LANG}};migSlots();initLang();slotsScr();
-</script><script>if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})</script>
+</script><script>if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{})window.PR_G=()=>G;</script>
 <script src="lang-extra.js"></script>
 <script src="music.js"></script>
 <script src="landing.js"></script>
