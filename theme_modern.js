@@ -22,6 +22,37 @@
     no: { sec: 'Grafikkstil', classic: 'Klassisk retro', modern: 'Moderne mørk', sub: 'FUTURISTISK FOTBALLKARRIERE' }
   };
 
+  function getLang() {
+    let l = (document.documentElement.lang || navigator.language || 'en').slice(0, 2).toLowerCase();
+    if (l === 'nb' || l === 'nn') l = 'no';
+    return TXT[l] ? l : 'en';
+  }
+
+  function updateFavicon() {
+    let link = document.querySelector("link[rel~='icon']");
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    if (!link.dataset.origHref) link.dataset.origHref = link.getAttribute('href') || '';
+    if (mode === 'modern') {
+      link.href = '4.png';
+    } else if (link.dataset.origHref) {
+      link.href = link.dataset.origHref;
+    }
+  }
+
+  // Skrytí starého retro emoji míče ⚽ nad logem na úvodní obrazovce
+  function toggleRetroBall() {
+    const ldTitle = document.getElementById('ld_title');
+    if (!ldTitle) return;
+    const prev = ldTitle.previousElementSibling;
+    if (prev && prev.textContent.trim() === '⚽') {
+      prev.style.display = mode === 'modern' ? 'none' : '';
+    }
+  }
+
   // Zobrazení tvého loga 2.png jako čisté vektorové SVG grafiky (průhledné pozadí, neonový styl)
   function getLogoSvg(heightPx) {
     return `
@@ -81,6 +112,8 @@
         delete headerTitle.dataset.origHtml;
       }
     }
+
+    toggleRetroBall();
   }
 
   // Změna podtitulu na úvodní obrazovce
