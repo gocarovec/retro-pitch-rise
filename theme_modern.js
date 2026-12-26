@@ -6,44 +6,47 @@
   let mode = localStorage.getItem(STORAGE_KEY) === 'modern' ? 'modern' : 'classic';
 
   const TXT = {
-    en: { sec: 'Graphics Style', classic: 'Classic Retro', modern: 'Modern Dark' },
-    cs: { sec: 'Styl grafiky', classic: 'Klasické retro', modern: 'Moderní tmavý' },
-    sk: { sec: 'Štýl grafiky', classic: 'Klasické retro', modern: 'Moderný tmavý' },
-    de: { sec: 'Grafikstil', classic: 'Klassisch Retro', modern: 'Modern Dunkel' },
-    fr: { sec: 'Style graphique', classic: 'Rétro classique', modern: 'Moderne sombre' },
-    es: { sec: 'Estilo gráfico', classic: 'Retro clásico', modern: 'Moderno oscuro' },
-    pt: { sec: 'Estilo gráfico', classic: 'Retrô clássico', modern: 'Moderno escuro' },
-    uk: { sec: 'Стиль графіки', classic: 'Класичне ретро', modern: 'Сучасний темний' },
-    pl: { sec: 'Styl grafiki', classic: 'Klasyczne retro', modern: 'Nowoczesny ciemny' },
-    bg: { sec: 'Стил на графиката', classic: 'Класическо ретро', modern: 'Модерен тъмен' },
-    it: { sec: 'Stile grafico', classic: 'Retrò classico', modern: 'Moderno scuro' },
-    vi: { sec: 'Phong cách đồ họa', classic: 'Cổ điển', modern: 'Hiện đại tối' },
-    sv: { sec: 'Grafikstil', classic: 'Klassisk retro', modern: 'Modern mörk' },
-    no: { sec: 'Grafikkstil', classic: 'Klassisk retro', modern: 'Moderne mørk' }
+    en: { sec: 'Graphics Style', classic: 'Classic Retro', modern: 'Modern Dark', sub: 'FUTURISTIC FOOTBALL CAREER' },
+    cs: { sec: 'Styl grafiky', classic: 'Klasické retro', modern: 'Moderní tmavý', sub: 'FUTURISTICKÁ FOTBALOVÁ KARIÉRA' },
+    sk: { sec: 'Štýl grafiky', classic: 'Klasické retro', modern: 'Moderný tmavý', sub: 'FUTURISTICKÁ FUTBALOVÁ KARIÉRA' },
+    de: { sec: 'Grafikstil', classic: 'Klassisch Retro', modern: 'Modern Dunkel', sub: 'FUTURISTISCHE FUSSBALLKARRIERE' },
+    fr: { sec: 'Style graphique', classic: 'Rétro classique', modern: 'Moderne sombre', sub: 'CARRIÈRE DE FOOTBALL FUTURISTE' },
+    es: { sec: 'Estilo gráfico', classic: 'Retro clásico', modern: 'Moderno oscuro', sub: 'CARRERA DE FÚTBOL FUTURISTA' },
+    pt: { sec: 'Estilo gráfico', classic: 'Retrô clássico', modern: 'Moderno escuro', sub: 'CARREIRA DE FUTEBOL FUTURISTA' },
+    uk: { sec: 'Стиль графіки', classic: 'Класичне ретро', modern: 'Сучасний темний', sub: 'ФУТУРИСТИЧНА ФУТБОЛЬНА КАР’ЄРА' },
+    pl: { sec: 'Styl grafiki', classic: 'Klasyczne retro', modern: 'Nowoczesny ciemny', sub: 'FUTURYSTYCZNA KARIERA PIŁKARSKA' },
+    bg: { sec: 'Стил на графиката', classic: 'Класическо ретро', modern: 'Модерен тъмен', sub: 'ФУТУРИСТИЧНА ФУТБОЛНА КАРИЕРА' },
+    it: { sec: 'Stile grafico', classic: 'Retrò classico', modern: 'Moderno scuro', sub: 'CARRIERA CALCIO FUTURISTICA' },
+    vi: { sec: 'Phong cách đồ họa', classic: 'Cổ điển', modern: 'Hiện đại tối', sub: 'SỰ NGHIỆP BÓNG ĐÁ TƯƠNG LAI' },
+    sv: { sec: 'Grafikstil', classic: 'Klassisk retro', modern: 'Modern mörk', sub: 'FUTURISTISK FOTBOLLSKARRIÄR' },
+    no: { sec: 'Grafikkstil', classic: 'Klassisk retro', modern: 'Moderne mørk', sub: 'FUTURISTISK FOTBALLKARRIERE' }
   };
-
-  function getLang() {
-    let l = (document.documentElement.lang || navigator.language || 'en').slice(0, 2).toLowerCase();
-    if (l === 'nb' || l === 'nn') l = 'no';
-    return TXT[l] ? l : 'en';
+  function updateSubtitle() {
+    const sub = document.getElementById('ld_sub');
+    if (!sub) return;
+    if (mode === 'modern') {
+      if (!sub.dataset.origSub) sub.dataset.origSub = sub.textContent;
+      const wanted = TXT[getLang()].sub;
+      if (sub.textContent !== wanted) sub.textContent = wanted;
+    } else if (sub.dataset.origSub) {
+      sub.textContent = sub.dataset.origSub;
+      delete sub.dataset.origSub;
+    }
   }
 
-  // Moderní vektorové logo PR | PITCH RISE
-  const LOGO_SVG = `
-    <svg viewBox="0 0 210 44" style="height:28px;width:auto;display:block;" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="prGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#00E676"/>
-          <stop offset="100%" stop-color="#00B0FF"/>
-        </linearGradient>
-      </defs>
-      <rect x="2" y="4" width="36" height="36" rx="9" fill="#061610" stroke="url(#prGrad)" stroke-width="2.5"/>
-      <text x="20" y="28" text-anchor="middle" fill="#00E676" font-family="'Turret Road',sans-serif" font-weight="800" font-size="16" letter-spacing="1">PR</text>
-      <line x1="48" y1="10" x2="48" y2="34" stroke="rgba(0,230,118,0.4)" stroke-width="2"/>
-      <text x="58" y="24" fill="#FFFFFF" font-family="'Turret Road',sans-serif" font-weight="800" font-size="17" letter-spacing="1.5">PITCH RISE</text>
-      <text x="58" y="36" fill="#00E676" font-family="'Turret Road',sans-serif" font-weight="700" font-size="9" letter-spacing="2.2">CAREER</text>
-    </svg>
-  `;
+  function applyTheme(newMode) {
+    mode = newMode === 'modern' ? 'modern' : 'classic';
+    localStorage.setItem(STORAGE_KEY, mode);
+    document.body.classList.toggle('theme-modern', mode === 'modern');
+    if (mode === 'classic') {
+      document.querySelectorAll('.pr-blue-btn,.pr-green-btn,.pr-neon-bar,.pr-gold-text').forEach(b => {
+        b.classList.remove('pr-blue-btn', 'pr-green-btn', 'pr-neon-bar', 'pr-gold-text');
+      });
+    } else {
+      recolorYellowButtons();
+    }
+    updateSubtitle();
+  }
 
   function injectStyles() {
     if (document.getElementById('pr_modern_css')) return;
@@ -138,33 +141,6 @@
     document.head.appendChild(style);
   }
 
-  function syncLogos() {
-    const app = document.getElementById('app');
-    if (!app) return;
-
-    const h1 = app.querySelector('h1');
-    if (h1) {
-      if (!h1.dataset.origHtml) h1.dataset.origHtml = h1.innerHTML;
-      if (mode === 'modern') {
-        if (!h1.querySelector('svg')) h1.innerHTML = LOGO_SVG;
-      } else {
-        if (h1.innerHTML !== h1.dataset.origHtml) h1.innerHTML = h1.dataset.origHtml;
-      }
-    }
-
-    const ldTitle = document.getElementById('ld_title');
-    if (ldTitle) {
-      if (!ldTitle.dataset.origText) ldTitle.dataset.origText = ldTitle.textContent;
-      if (mode === 'modern') {
-        if (!ldTitle.querySelector('svg')) {
-          ldTitle.innerHTML = `<div style="display:flex;justify-content:center;">${LOGO_SVG}</div>`;
-        }
-      } else {
-        if (ldTitle.textContent !== ldTitle.dataset.origText) ldTitle.textContent = ldTitle.dataset.origText;
-      }
-    }
-  }
-
   // Najde i tlačítka, která jsou žlutá přes CSS třídu, a označí je pro modrý futuristický styl
   function recolorYellowButtons() {
     if (mode !== 'modern') return;
@@ -186,7 +162,7 @@
       }
     });
 
-    // Přebarví žluté texty a žluté progress bary (např. čas v zápase, nadpis klíčového momentu, podnadpis v Průvodci)
+    // Přebarví žluté texty a žluté progress bary
     document.querySelectorAll('#match div, #match span, #match h3, #modal div, #modal span, #modal h2, #modal h3').forEach(el => {
       const cs = getComputedStyle(el);
       const bm = cs.backgroundColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
@@ -211,7 +187,6 @@
     } else {
       recolorYellowButtons();
     }
-    syncLogos();
   }
 
   function injectSettingsUI() {
@@ -270,9 +245,9 @@
     if (appEl) {
       new MutationObserver(() => {
         if (mode === 'modern') {
-          syncLogos();
           recolorYellowButtons();
         }
+        updateSubtitle();
       }).observe(appEl, { childList: true, subtree: true });
     }
   }
