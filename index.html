@@ -124,6 +124,8 @@ k.forEach(x=>{const o=Object.keys(rn).find(y=>rn[y]==x);s[x]=P.st[x]!=null?P.st[
 function mig(){migSt();const d=NEWF();for(const k in d)if(P[k]==null)P[k]=d[k];if(!P.cw)mig0();for(const k in d.tr)if(P.tr[k]==null)P.tr[k]=0;if(L.cs==null)Object.assign(L,{cs:0,ca:[0,1,2,3,4,5,6,7],ip:[0,0],ws:0});if(!L.py){P.club.c=CT.findIndex(c=>(P.nat||'').includes(c[1].slice(0,5)));if(P.club.c<0)P.club.c=0;L=mkLeague(mkPyr(P.club.c,P.club))}if(L.ca&&L.ca.length<16){if(L.cs==0)L.ca=[...Array(16).keys()];else L.cs=4}if(L.es==null)L.es=3;if(L.mw==null)L.mw=0;if(!L.iv)L.iv=P.nt?mkEv():[];if(!L.v7){L.v7=1;Object.assign(L,{es:10,ep:0,lcs:3,lca:[]})}}
 function news(t,b,f){NF=f||hub;show('season');$('#season').innerHTML=`<div class="card"><h2>${t}</h2><p>${b}</p></div><button class="main" onclick="NF()">CONTINUE</button>`}
 const wn=(a,b)=>R()<.5+(L.t[a].str-L.t[b].str)/120?a:b;
+const EUR_LEG_N=eu=>eu==3?6:8;
+const EUR_LEG_RD=[.05,.12,.2,.3,.38,.46,.58,.7,.82,.94,.52,.64];
 function fix(){
 if(L.euKoLb){const d=L.euLeg===2?L.round>=L.euKoRound2:L.round>=L.euKoRound1;
 if(d)return L.cf={ty:'eur',lb:(EUN[L.eu||1]||'')+' '+L.euKoLb,o:L.euOpp||{n:rn((L.eu||1)==1?0:1,1),str:cl(70,55,92)},st:'ko',leg:L.euLeg}}
@@ -133,7 +135,7 @@ while(L.cs<4&&L.round==rd([.05,.2,.4,.62][L.cs])){const a=L.ca,s=L.cs;
 if(a.includes(0)){const q=a.filter(x=>x),o=pick(q),rest=q.filter(x=>x!=o);L.cw=[];for(let i=0;i<rest.length;i+=2)L.cw.push(wn(rest[i],rest[i+1]));return L.cf={ty:'cup',o:L.t[o],oi:o,lb:CN[s]}}
 L.ca=[];for(let i=0;i<a.length;i+=2)L.ca.push(wn(a[i],a[i+1]));L.cs++}
 while(L.lcs<3&&L.round==rd([.08,.3,.55][L.lcs])){const a=L.lca,s=L.lcs;if(a.includes(0)){const q=a.filter(x=>x),o=pick(q),rest=q.filter(x=>x!=o);L.lcw=[];for(let i=0;i<rest.length;i+=2)L.lcw.push(wn(rest[i],rest[i+1]));return L.cf={ty:'lcup',o:L.t[o],oi:o,lb:'League Cup '+['Quarter-Final','Semi-Final','Final'][s]}}L.lca=[];for(let i=0;i<a.length;i+=2)L.lca.push(wn(a[i],a[i+1]));L.lcs++}
-if(L.es<10&&L.round==rd([.05,.12,.2,.3,.38,.46,.58,.7,.82,.94][L.es])){const c=ri(0,(L.eu||1)==1?4:14),k=L.es<6;return L.cf={ty:'eur',lb:EUN[L.eu||1]+' '+(k?'League Phase '+(L.es+1)+'/6':['Round of 16','Quarter-Final','Semi-Final','Final'][L.es-6]),o:{n:rn(c,1),str:cl([0,74,68,62][L.eu||1]+(k?0:(L.es-6)*3)+ri(-2,8),55,92)}}}
+if(L.es<EUR_LEG_N(L.eu||1)&&L.round==rd(EUR_LEG_RD[L.es])){const c=ri(0,(L.eu||1)==1?4:14),k=L.es<6;return L.cf={ty:'eur',lb:EUN[L.eu||1]+' '+(k?'League Phase '+(L.es+1)+'/6':['Round of 16','Quarter-Final','Semi-Final','Final'][L.es-6]),o:{n:rn(c,1),str:cl([0,74,68,62][L.eu||1]+(k?0:(L.es-6)*3)+ri(-2,8),55,92)}}}
 if(P.nt&&L.iv){const e=L.iv.find(x=>!x.done&&L.round==rd(x.at));if(e)return L.intl={ty:'int',ei:L.iv.indexOf(e),lb:e.nm+' '+e.st[e.i],t:{n:P.nat,str:72},o:{n:oppN(e),str:cl(e.s+e.i*2+ri(-4,6),50,95)}}}
 if(0){const w=0;let k=-1,lb='';
 if(w&&L.round==rd(.8)&&L.ws<3){k=1;lb=['World Cup Quarter-Final','World Cup Semi-Final','World Cup Final'][L.ws]}
@@ -170,12 +172,12 @@ if(F.ty=='eur'&&F.leg!=null){
   }else news(w?'Through!':'Eliminated',me+'-'+op+' on aggregate.');
   return 1;
 }
-if(F.ty=='eur'&&L.es<6){
+if(F.ty=='eur'&&L.es<EUR_LEG_N(L.eu||1)){
   L.cf=null;
   const pw=G.res?(win?3:0):G.me>G.op?3:G.me==G.op?1:0;
   L.ep=(L.ep||0)+pw;
   L.es++;
-  if(L.es==6){
+  if(L.es==EUR_LEG_N(L.eu||1)){
     const tbl=(window.PR_TABLE&&PR_TABLE.buildRealTable)?PR_TABLE.buildRealTable({compKey:(L.euQ&&L.euQ.comp)||'ucl',stage:'group',opponent:''}):[];
     const rank=tbl.findIndex(r=>r.isUser)+1||99;
     L.euRank=rank;
