@@ -22,46 +22,46 @@
     no: { sec: 'Grafikkstil', classic: 'Klassisk retro', modern: 'Moderne mørk', sub: 'FUTURISTISK FOTBALLKARRIERE' }
   };
 
-  function getLang() {
-    let l = (document.documentElement.lang || navigator.language || 'en').slice(0, 2).toLowerCase();
-    if (l === 'nb' || l === 'nn') l = 'no';
-    return TXT[l] ? l : 'en';
+  // Zobrazení tvého loga 2.png jako čisté vektorové SVG grafiky (průhledné pozadí, neonový styl)
+  function getLogoSvg(heightPx) {
+    return `
+      <svg viewBox="0 0 360 120" style="height:${heightPx}px;width:auto;display:inline-block;vertical-align:middle;" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pitch Rise">
+        <defs>
+          <linearGradient id="prNeonStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00E676"/>
+            <stop offset="100%" stop-color="#00B0FF"/>
+          </linearGradient>
+        </defs>
+        <!-- Vnější rámeček (obdélník kolem PR | PITCH RISE) -->
+        <rect x="8" y="28" width="218" height="64" rx="2" fill="none" stroke="url(#prNeonStroke)" stroke-width="3.5"/>
+        <!-- Svislá dělící čára přesahující nahoru i dolů (podle tvého 2.png) -->
+        <line x1="94" y1="8" x2="94" y2="112" stroke="#f0fdf4" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- Text PR -->
+        <text x="51" y="73" text-anchor="middle" fill="#f0fdf4" font-family="'Turret Road', sans-serif" font-weight="800" font-size="38" letter-spacing="1">PR</text>
+        <!-- Text PITCH RISE -->
+        <text x="110" y="57" fill="#f0fdf4" font-family="'Turret Road', sans-serif" font-weight="800" font-size="25" letter-spacing="1.5">PITCH</text>
+        <text x="110" y="83" fill="#00E676" font-family="'Turret Road', sans-serif" font-weight="800" font-size="25" letter-spacing="1.5">RISE</text>
+        <!-- Stylizovaný fotbalový míč vpravo -->
+        <g transform="translate(292, 60)">
+          <circle cx="0" cy="0" r="38" fill="rgba(0,230,118,0.08)" stroke="#f0fdf4" stroke-width="3"/>
+          <polygon points="0,-16 15,-5 9,13 -9,13 -15,-5" fill="none" stroke="#00E676" stroke-width="2.6" stroke-linejoin="round"/>
+          <line x1="0" y1="-16" x2="0" y2="-38" stroke="#f0fdf4" stroke-width="2.2"/>
+          <line x1="15" y1="-5" x2="36" y2="-12" stroke="#f0fdf4" stroke-width="2.2"/>
+          <line x1="9" y1="13" x2="22" y2="31" stroke="#f0fdf4" stroke-width="2.2"/>
+          <line x1="-9" y1="13" x2="-22" y2="31" stroke="#f0fdf4" stroke-width="2.2"/>
+          <line x1="-15" y1="-5" x2="-36" y2="-12" stroke="#f0fdf4" stroke-width="2.2"/>
+        </g>
+      </svg>
+    `;
   }
 
-  // Změna ikony hry (favicon + apple-touch-icon) podle zvoleného stylu
-  function updateFavicon() {
-    let icon = document.querySelector('link[rel="icon"]');
-    if (!icon) {
-      icon = document.createElement('link');
-      icon.rel = 'icon';
-      document.head.appendChild(icon);
-    }
-    if (!icon.dataset.origHref) {
-      icon.dataset.origHref = icon.getAttribute('href') || '';
-    }
-
-    let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
-    if (appleIcon && !appleIcon.dataset.origHref) {
-      appleIcon.dataset.origHref = appleIcon.getAttribute('href') || '';
-    }
-
-    if (mode === 'modern') {
-      icon.setAttribute('href', './4.png');
-      if (appleIcon) appleIcon.setAttribute('href', './4.png');
-    } else {
-      if (icon.dataset.origHref) icon.setAttribute('href', icon.dataset.origHref);
-      if (appleIcon && appleIcon.dataset.origHref) appleIcon.setAttribute('href', appleIcon.dataset.origHref);
-    }
-  }
-
-  // Zobrazení tvého loga 2.png na úvodní obrazovce i v horní liště v moderním stylu
   function syncLogos() {
     const ldTitle = document.getElementById('ld_title');
     if (ldTitle) {
       if (mode === 'modern') {
         if (!ldTitle.dataset.origHtml) ldTitle.dataset.origHtml = ldTitle.innerHTML;
-        if (!ldTitle.querySelector('.pr-logo-2')) {
-          ldTitle.innerHTML = '<img class="pr-logo-2" src="./2.png" alt="Pitch Rise" style="max-width:210px;width:72%;height:auto;border-radius:10px;display:inline-block;box-shadow:0 4px 16px rgba(0,0,0,0.45);">';
+        if (!ldTitle.querySelector('.pr-logo-svg-lg')) {
+          ldTitle.innerHTML = `<span class="pr-logo-svg-lg" style="display:inline-block;">${getLogoSvg(74)}</span>`;
         }
       } else if (ldTitle.dataset.origHtml) {
         ldTitle.innerHTML = ldTitle.dataset.origHtml;
@@ -73,8 +73,8 @@
     if (headerTitle) {
       if (mode === 'modern') {
         if (!headerTitle.dataset.origHtml) headerTitle.dataset.origHtml = headerTitle.innerHTML;
-        if (!headerTitle.querySelector('.pr-logo-2-sm')) {
-          headerTitle.innerHTML = '<img class="pr-logo-2-sm" src="./2.png" alt="Pitch Rise" style="height:34px;width:auto;border-radius:6px;vertical-align:middle;display:inline-block;">';
+        if (!headerTitle.querySelector('.pr-logo-svg-sm')) {
+          headerTitle.innerHTML = `<span class="pr-logo-svg-sm" style="display:inline-block;">${getLogoSvg(32)}</span>`;
         }
       } else if (headerTitle.dataset.origHtml) {
         headerTitle.innerHTML = headerTitle.dataset.origHtml;
