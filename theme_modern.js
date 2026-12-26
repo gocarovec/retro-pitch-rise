@@ -21,6 +21,69 @@
     sv: { sec: 'Grafikstil', classic: 'Klassisk retro', modern: 'Modern mörk', sub: 'FUTURISTISK FOTBOLLSKARRIÄR' },
     no: { sec: 'Grafikkstil', classic: 'Klassisk retro', modern: 'Moderne mørk', sub: 'FUTURISTISK FOTBALLKARRIERE' }
   };
+
+  function getLang() {
+    let l = (document.documentElement.lang || navigator.language || 'en').slice(0, 2).toLowerCase();
+    if (l === 'nb' || l === 'nn') l = 'no';
+    return TXT[l] ? l : 'en';
+  }
+
+  // Změna ikony hry (favicon + apple-touch-icon) podle zvoleného stylu
+  function updateFavicon() {
+    let icon = document.querySelector('link[rel="icon"]');
+    if (!icon) {
+      icon = document.createElement('link');
+      icon.rel = 'icon';
+      document.head.appendChild(icon);
+    }
+    if (!icon.dataset.origHref) {
+      icon.dataset.origHref = icon.getAttribute('href') || '';
+    }
+
+    let appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+    if (appleIcon && !appleIcon.dataset.origHref) {
+      appleIcon.dataset.origHref = appleIcon.getAttribute('href') || '';
+    }
+
+    if (mode === 'modern') {
+      icon.setAttribute('href', './4.png');
+      if (appleIcon) appleIcon.setAttribute('href', './4.png');
+    } else {
+      if (icon.dataset.origHref) icon.setAttribute('href', icon.dataset.origHref);
+      if (appleIcon && appleIcon.dataset.origHref) appleIcon.setAttribute('href', appleIcon.dataset.origHref);
+    }
+  }
+
+  // Zobrazení tvého loga 2.png na úvodní obrazovce i v horní liště v moderním stylu
+  function syncLogos() {
+    const ldTitle = document.getElementById('ld_title');
+    if (ldTitle) {
+      if (mode === 'modern') {
+        if (!ldTitle.dataset.origHtml) ldTitle.dataset.origHtml = ldTitle.innerHTML;
+        if (!ldTitle.querySelector('.pr-logo-2')) {
+          ldTitle.innerHTML = '<img class="pr-logo-2" src="./2.png" alt="Pitch Rise" style="max-width:210px;width:72%;height:auto;border-radius:10px;display:inline-block;box-shadow:0 4px 16px rgba(0,0,0,0.45);">';
+        }
+      } else if (ldTitle.dataset.origHtml) {
+        ldTitle.innerHTML = ldTitle.dataset.origHtml;
+        delete ldTitle.dataset.origHtml;
+      }
+    }
+
+    const headerTitle = document.querySelector('#app h1');
+    if (headerTitle) {
+      if (mode === 'modern') {
+        if (!headerTitle.dataset.origHtml) headerTitle.dataset.origHtml = headerTitle.innerHTML;
+        if (!headerTitle.querySelector('.pr-logo-2-sm')) {
+          headerTitle.innerHTML = '<img class="pr-logo-2-sm" src="./2.png" alt="Pitch Rise" style="height:34px;width:auto;border-radius:6px;vertical-align:middle;display:inline-block;">';
+        }
+      } else if (headerTitle.dataset.origHtml) {
+        headerTitle.innerHTML = headerTitle.dataset.origHtml;
+        delete headerTitle.dataset.origHtml;
+      }
+    }
+  }
+
+  // Změna podtitulu na úvodní obrazovce
   function updateSubtitle() {
     const sub = document.getElementById('ld_sub');
     if (!sub) return;
@@ -32,20 +95,6 @@
       sub.textContent = sub.dataset.origSub;
       delete sub.dataset.origSub;
     }
-  }
-
-  function applyTheme(newMode) {
-    mode = newMode === 'modern' ? 'modern' : 'classic';
-    localStorage.setItem(STORAGE_KEY, mode);
-    document.body.classList.toggle('theme-modern', mode === 'modern');
-    if (mode === 'classic') {
-      document.querySelectorAll('.pr-blue-btn,.pr-green-btn,.pr-neon-bar,.pr-gold-text').forEach(b => {
-        b.classList.remove('pr-blue-btn', 'pr-green-btn', 'pr-neon-bar', 'pr-gold-text');
-      });
-    } else {
-      recolorYellowButtons();
-    }
-    updateSubtitle();
   }
 
   function injectStyles() {
@@ -116,7 +165,7 @@
         font-weight: 800 !important;
       }
 
-      /* Nadpisy a texty, které byly žluté -> neonově zelená / modrá */
+      /* Nadpisy a texty, které byly žluté -> neonově zelená */
       body.theme-modern #modal h2,
       body.theme-modern #modal h3,
       body.theme-modern #match h3,
@@ -141,7 +190,6 @@
     document.head.appendChild(style);
   }
 
-  // Najde i tlačítka, která jsou žlutá přes CSS třídu, a označí je pro modrý futuristický styl
   function recolorYellowButtons() {
     if (mode !== 'modern') return;
     document.querySelectorAll('button').forEach(btn => {
@@ -150,19 +198,15 @@
       const m = bg.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
       if (m) {
         const r = Number(m[1]), g = Number(m[2]), b = Number(m[3]);
-        // Žlutá / zlatá tlačítka (včetně aktivní záložky v Průvodci hrou) -> modrá
         if (r > 180 && g > 140 && b < 110) {
           btn.classList.add('pr-blue-btn');
           btn.classList.remove('pr-green-btn');
-        }
-        // Stará matná zelená tlačítka (např. Spustit tutoriál, záložky v Průvodci) -> moderní neonová
-        else if (r < 90 && g > 110 && g < 190 && b < 120) {
+        } else if (r < 90 && g > 110 && g < 190 && b < 120) {
           btn.classList.add('pr-green-btn');
         }
       }
     });
 
-    // Přebarví žluté texty a žluté progress bary
     document.querySelectorAll('#match div, #match span, #match h3, #modal div, #modal span, #modal h2, #modal h3').forEach(el => {
       const cs = getComputedStyle(el);
       const bm = cs.backgroundColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
@@ -187,6 +231,9 @@
     } else {
       recolorYellowButtons();
     }
+    syncLogos();
+    updateFavicon();
+    updateSubtitle();
   }
 
   function injectSettingsUI() {
@@ -247,6 +294,7 @@
         if (mode === 'modern') {
           recolorYellowButtons();
         }
+        syncLogos();
         updateSubtitle();
       }).observe(appEl, { childList: true, subtree: true });
     }
