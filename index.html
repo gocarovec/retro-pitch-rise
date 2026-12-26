@@ -261,7 +261,7 @@ keep=rk.map((a,i)=>a.slice(i?2:0,i<3?8:10)),up=rk.map((a,i)=>i?a.slice(0,2):[]),
 return keep.map((k,i)=>[...k,...(i?dn[i-1]:[]),...(i<3?up[i+1]:[])].map(c=>({...c,tier:i+1,str:cl(Math.round((c.str+base(i+1,c.c))/2+ri(-2,2)),35,92)})))}
 const stars=s=>{const n=cl(Math.round((s-45)/9),1,5);return '★'.repeat(n)+'☆'.repeat(5-n)},std=s=>Math.round((s-40)**2/10)*100;
 const oinfo=c=>`${CT[c.c][1]} - ${CT[c.c][3][c.tier-1]} (Tier ${c.tier})<br>${stars(c.str)} · ${c.role} · £${c.w.toLocaleString()}/wk · ${c.y||1} season${(c.y||1)>1?'s':''}${c.pre?' · agreed':''}`;
-function genOffers(avg){const o=ovr(),n=(avg>=6?ri(3,5):ri(1,2))+(P.own&&P.own.ag?1:0),a=[];
+function genOffers(avg){const o=ovr(),n=(avg>=6?ri(3,5):ri(1,2))+(P.own&&P.own.ag?1:0)+(P.bonusOffer?1:0),a=[];
 for(let i=0;i<n;i++){let T,c;
 if(o>=77){c=ri(0,4);T=1}else if(o>=68){if(R()<.5){c=ri(5,14);T=1}else{c=ri(0,4);T=2}}
 else if(o>=60){T=pick([2,3,3]);c=R()<.5?P.club.c:ri(0,14)}else{T=R()<.7?4:3;c=R()<.5?P.club.c:ri(0,14)}
@@ -798,7 +798,7 @@ if(tp.k=='a'){if(r==2||(r==1&&R()<.5)){G.me++;if(tp.g){G.pg++;G.rt+=.8}if(tp.a){
 else{const c=r==0?R()<.65:r==1&&R()<.15;if(c){G.op++;sfx('miss');fx('bad');say('😬 Mistake costs a goal. '+G.o.n+' score.')}else{if(r==2){fx('save');sfx('cheer')}say('✅ '+P.name+' deals with it.')}}
 upd();if(!PZ)tm=setInterval(step,80)}
 function end(){sfx('whistle');const w=G.me>G.op,l=G.me<G.op;let rt=G.rt+(w?.3:l?-.2:0)-Math.max(0,45-P.en)/30+((P.mood||50)-50)/80;if(G.op==0&&(P.pos=='GK'||P.pos=='DEF'))rt+=.4;
-rt=Math.round(cl(rt,3,10)*10)/10;G.rt=rt;const rm=G.rl=='Key Starter'?1:G.rl=='Impact Sub'?.75:.5;G.xp=Math.max(1,Math.round((1+Math.max(0,rt-5)*1.5+(w?1:0))*rm*(1+P.up.pt*.15+(P.xpb||0))));G.mo=Math.round(wage()*(.8+rt/10)*(G.res?.5:1));G.fm=Math.max(0,Math.round(((rt-5.5)*(1+(5-P.club.tier)*.6)+G.pg*2+G.pa)*rm*(1+P.up.ls*.25)));
+rt=Math.round(cl(rt,3,10)*10)/10;G.rt=rt;const rm=G.rl=='Key Starter'?1:G.rl=='Impact Sub'?.75:.5;G.xp=Math.max(1,Math.round((1+Math.max(0,rt-5)*1.5+(w?1:0))*rm*(1+P.up.pt*.15+(P.xpb||0))*(window.PR_CAP?PR_CAP.mult('xp'):1)));G.mo=Math.round(wage()*(.8+rt/10)*(G.res?.5:1));G.fm=Math.max(0,Math.round(((rt-5.5)*(1+(5-P.club.tier)*.6)+G.pg*2+G.pa)*rm*(1+P.up.ls*.25)*(window.PR_CAP?PR_CAP.mult('fame'):1)));
 $('#res').innerHTML=`<div class="card"><h2>FULL TIME: ${w?'VICTORY 🎉':l?'DEFEAT':'DRAW'} ${G.me}-${G.op}</h2><div class="row"><span>Match rating</span><b style="color:var(--ac);font-size:24px">${rt.toFixed(1)}</b></div><p style="margin:8px 0 0">Goals ${G.pg} · Assists ${G.pa}<br>+${G.xp} XP · +£${G.mo.toLocaleString()} · Fame +${G.fm}${G.res?'<br><small>Reserve match: reduced rewards</small>':G.rl=='Impact Sub'?'<br><small>Substitute appearance</small>':''}</p></div><button class="main" onclick="commit()">CONTINUE</button>`}
 function commit(){P.xp+=G.xp;P.money+=G.mo;recover();if(!G.inj){P.rts.push(G.rt);P.g+=G.pg;P.a+=G.pa;P.fame+=G.fm;sponsorPay();trustUpd();injRoll()}weekly();
 if(G.F.ty==='eur'||G.F.ty==='cup'||G.F.ty==='lcup'){
