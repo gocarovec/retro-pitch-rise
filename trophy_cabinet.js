@@ -73,5 +73,6 @@
 
   document.addEventListener('pr:screen', e => {
     if (e.detail === 'slots') requestAnimationFrame(render);
+      if (document.getElementById('slots') && !document.getElementById('slots').classList.contains('hidden')) render();
   });
 })();
