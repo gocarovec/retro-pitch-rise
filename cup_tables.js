@@ -538,6 +538,7 @@ function buildLeaguePhase(comp,save){
     const teams = leagueClubPool(ctx.compKey, save.club, save.nation);
     const seed = save.season * 137 + ctx.compKey.charCodeAt(0) * 29;
     const rec = getRecordedCupStats('ucl', save.season);
+    const leagueMp = ctx.compKey === 'uecl' ? 6 : 8;
     const rows = teams.map((name, i) => {
       const isUser = name === save.club;
       if (isUser && rec.mp > 0) {
@@ -545,13 +546,13 @@ function buildLeaguePhase(comp,save){
       }
       const str = Math.max(0.2, 0.85 - i * 0.018) + (seededRand(seed + i * 7) - 0.5) * 0.1;
       let pts = 0, gd = 0;
-      for (let m = 1; m <= 8; m++) {
+      for (let m = 1; m <= leagueMp; m++) {
         const r = seededRand(seed + i * 31 + m * 17);
         if (r < str * 0.6) { pts += 3; gd += 1 + Math.floor(seededRand(seed + m + i) * 2); }
         else if (r < str * 0.6 + 0.22) pts += 1;
         else gd -= 1 + Math.floor(seededRand(seed + m * 3 + i) * 2);
       }
-      return { name, mp: 8, gd, pts, isUser };
+      return { name, mp: leagueMp, gd, pts, isUser };
     });
     rows.sort((a, b) => b.pts - a.pts || b.gd - a.gd);
     return rows;
