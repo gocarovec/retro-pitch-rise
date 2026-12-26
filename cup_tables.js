@@ -537,8 +537,7 @@ function buildLeaguePhase(comp,save){
   if (isEuro) {
     const teams = leagueClubPool(ctx.compKey, save.club, save.nation);
     const seed = save.season * 137 + ctx.compKey.charCodeAt(0) * 29;
-    const eu = JSON.parse(localStorage.getItem('pr_eu_'+PR.AS+'_s'+save.season)||'null');
-const rec = eu || {mp:0,gd:0,pts:0};
+    const rec = getRecordedCupStats('ucl', save.season);
     const rows = teams.map((name, i) => {
       const isUser = name === save.club;
       if (isUser && rec.mp > 0) {
@@ -820,5 +819,14 @@ const rec = eu || {mp:0,gd:0,pts:0};
 
   watchMatchResults();
   updateHubUI();
-  window.PR_TABLE={buildRealTable,getActiveSave};
+  function recordLastCup(){
+  const P=window.PR&&PR.P; if(!P||!P.lastCup)return;
+  const r=P.lastCup; P.lastCup=null;
+  if(r.stage!=='group'||PR.AS==null||PR.AS<0)return;
+  const s=getRecordedCupStats(r.comp,r.season);
+  s.mp+=1; s.gd+=(r.gf-r.ga); s.pts+=r.gf>r.ga?3:r.gf===r.ga?1:0;
+  if(r.opp&&!s.opponents.includes(r.opp))s.opponents.push(r.opp);
+  try{localStorage.setItem(`pr_cup_stats_${PR.AS}_s${r.season}_${r.comp}`,JSON.stringify(s))}catch(e){}
+}
+window.PR_TABLE={buildRealTable,getActiveSave,rec:recordLastCup};
 })();
