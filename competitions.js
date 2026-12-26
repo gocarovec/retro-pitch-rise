@@ -673,4 +673,6 @@ const CT_CODE = ['en','es','it','de','fr','nl','pt','be','tr','cz','sc','at','ch
   document.addEventListener('pr:lang', patchButtons);
 
   patchButtons();
+  window.BASE_UEFA = BASE_UEFA;
+window.CT_CODE = CT_CODE;
 })();
