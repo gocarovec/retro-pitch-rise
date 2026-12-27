@@ -9,7 +9,7 @@
     cs: { legend: 'LEGENDA KLUBU', sub: 'Legenda klubu' }
   };
   const lang = () => (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
-  const tx = k => (T[lang()] || T.en)[k];
+  const tx = k => (window.PR_LT ? PR_LT(k) : (T[lang()] || T.en)[k]);
 
   // Je hráč legendou? (podmínka se kontroluje z P, ne ukládá se trvale)
   function isLegend(P) {
