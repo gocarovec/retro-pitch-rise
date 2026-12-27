@@ -3,8 +3,8 @@
   'use strict';
 
   const cs = () => (document.documentElement.lang || 'en').slice(0, 2).toLowerCase() === 'cs';
-  const tr = (en, c) => (cs() ? c : en);
-  const tx = o => (cs() ? o.cs : o.en);
+  const tr = (en, c) => (window.PR_RT ? PR_RT(en) : (cs() ? c : en));
+  const tx = o => (window.PR_RT ? PR_RT(o.en) : (cs() ? o.cs : o.en));
   const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, v));
   const esc = s => String(s).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
   const PP = () => (window.PR && PR.P) || null;
