@@ -30,7 +30,7 @@
     const fresh = A.filter(([id, , test]) => !got.includes(id) && test(P)).map(x => x[0]);
     if (!fresh.length) return;
     save(got.concat(fresh));
-    const names = A.filter(x => fresh.includes(x[0])).map(x => x[1] + ' ' + x[3].split(' | ')[0]);
+    const names = A.filter(x => fresh.includes(x[0])).map(x => x[1] + ' ' + (window.PR_AT ? PR_AT(x[0]) : x[3].split(' | ')[0]));
     if (window.PR_JUICE) window.PR_JUICE.floatText('🏅 ' + names.join(' · '), '#69f0ae');
   }
 
