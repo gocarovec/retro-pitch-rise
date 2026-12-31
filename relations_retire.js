@@ -58,10 +58,12 @@
     if (typeof save === 'function') save();
   }
 
-  function showDilemma() {
+  function showDilemma(kind, min) {
     if (window.PR_RET_OPEN || !PP()) return;
-    const d = DIL[Math.floor(Math.random() * DIL.length)];
-    const ov = overlay('dil_overlay', `<h2>${tr('DILEMMA', 'DILEMA')}</h2><p>${tx(d.q)}</p>` +
+    const pool = DIL.filter(x => !!x.sub === (kind === 'sub'));
+if (!pool.length) return;
+const d = pool[Math.floor(Math.random() * pool.length)];
+    const ov = overlay('dil_overlay', `<h2>${tr('DILEMMA', 'DILEMA')}</h2><p>${tx(d.q)}${d.sub && min ? ' (' + min + "')" : ''}</p>` +
       d.o.map((o, i) => `<button data-i="${i}">${tx(o.l)}</button>`).join(''));
     ov.onclick = e => {
       const b = e.target.closest('button[data-i]');
@@ -90,12 +92,14 @@
       const fb = Math.round((R.fans - 50) / 25);
       if (fb > 0) P.fame += fb;
     }
-    const r = oCommit.apply(this, arguments);
-    const Q = PP();
-    if (Q && Q.ap && Q.ap % 4 === 0 && Q.dlAp !== Q.ap) {
-      Q.dlAp = Q.ap;
-      setTimeout(showDilemma, 900);
-    }
+const sub = (typeof G !== 'undefined' && G && G.subAt && !G.inj) ? G.subAt : 0;
+const r = oCommit.apply(this, arguments);
+const Q = PP();
+if (sub) setTimeout(() => showDilemma('sub', sub), 900);
+else if (Q && Q.ap && Q.ap % 4 === 0 && Q.dlAp !== Q.ap) {
+  Q.dlAp = Q.ap;
+  setTimeout(() => showDilemma('gen'), 900);
+}
     return r;
   };
 
